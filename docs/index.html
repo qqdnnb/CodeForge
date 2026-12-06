@@ -23,6 +23,9 @@
        font-weight:700;font-size:17px;padding:16px;border-radius:12px;margin:28px 0 12px;
        transition:transform .12s,filter .12s;box-shadow:0 8px 26px rgba(63,185,80,.26)}
   .btn:hover{transform:translateY(-1px);filter:brightness(1.07)}
+  .btn.off{background:#1b2530;color:#7d8b99;border:1px solid var(--line);
+           box-shadow:none;cursor:default;font-weight:600}
+  .btn.off:hover{transform:none;filter:none}
   .sub{text-align:center;color:var(--dim);font-size:13px}
   .sub a{color:var(--blu);text-decoration:none}
   .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin-top:26px}
@@ -39,6 +42,7 @@
   ul.list li::before{content:"→";position:absolute;left:0;color:var(--grn)}
   .warn{background:rgba(210,153,34,.1);border-color:rgba(210,153,34,.36)}
   .warn h2{color:#d29922}
+  .warn ul.list li::before{content:"!";color:#d29922;font-weight:800}
   footer{text-align:center;color:#5c6b7a;font-size:12.5px;margin-top:34px;line-height:2}
   footer a{color:var(--dim);text-decoration:none}
 </style>
@@ -51,13 +55,20 @@
     <p class="tag">Android 上的 Python IDE · 内置运行时 · 离线可用</p>
   </header>
 
-  <a class="btn" href="https://github.com/qqdnnb/CodeForge/releases/download/v3.4/CodeForge_3.4.apk">
-    下载 CodeForge 3.4 &nbsp;·&nbsp; 69.3 MB
-  </a>
-  <p class="sub">Android 5.0+ &nbsp;|&nbsp; <a href="https://github.com/qqdnnb/CodeForge/releases">查看所有版本</a></p>
+  <div class="btn off">v3.4 已下架</div>
+  <p class="sub">因签名安全问题已撤回，修复版本准备中 &nbsp;|&nbsp; <a href="https://github.com/qqdnnb/CodeForge">关注仓库动态</a></p>
+
+  <div class="card warn">
+    <h2>关于本次下架</h2>
+    <ul class="list">
+      <li>v3.4 安装包内误打包了应用签名私钥，该密钥已视为泄露</li>
+      <li>为保证安全，该版本已从仓库完全移除，请不要使用任何此前下载的副本</li>
+      <li>修复版本将使用全新签名密钥，届时需卸载旧版后重新安装</li>
+    </ul>
+  </div>
 
   <div class="card">
-    <h2>版本信息</h2>
+    <h2>版本信息（v3.4 · 已下架）</h2>
     <ul class="meta">
       <li><span>版本</span><span><b>3.4</b> &nbsp;(versionCode 29)</span></li>
       <li><span>包名</span><span><code>com.codeforge.pyide</code></span></li>
@@ -74,14 +85,6 @@
       <li>把 Python 运行时打包进 APK，<b>装好即可运行，不联网也能写代码</b></li>
       <li>内置代码编辑器，支持语法高亮与自动补全括号</li>
       <li>带文件浏览器，可直接操作本地文件系统</li>
-    </ul>
-  </div>
-
-  <div class="card warn">
-    <h2>安装须知</h2>
-    <ul class="list">
-      <li>本应用申请「所有文件访问」权限，用于读写你的项目文件</li>
-      <li>APK 来自 GitHub 官方直链，如系统提示"未知来源"，属正常现象</li>
     </ul>
   </div>
 
