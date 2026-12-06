@@ -4,75 +4,82 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CodeForge — Android 上的 Python IDE</title>
-<meta name="description" content="CodeForge 是一个运行在 Android 上的 Python IDE，内置 Python 运行时，离线可用。">
+<meta name="description" content="CodeForge 是运行在 Android 上的 Python IDE，内置 Pyodide（CPython 编译为 WebAssembly），完全离线可用。">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<meta name="theme-color" content="#0E639C">
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
-  :root{--bg:#0a0e13;--bg2:#0f151d;--card:#151d26;--line:#243141;--txt:#e8eef4;--dim:#8b9aab;
-        --grn:#3fb950;--blu:#5aa9ff;--amb:#e3b341}
+  :root{--bg:#0a0e13;--card:#151d26;--line:#243141;--txt:#e8eef4;--dim:#8b9aab;
+        --grn:#3fb950;--blu:#5aa9ff;--teal:#4EC9B0;--navy:#0E639C}
   html{scroll-behavior:smooth}
   body{background:var(--bg);color:var(--txt);font:16px/1.7 -apple-system,"Noto Sans CJK SC","PingFang SC",system-ui,sans-serif;
-       -webkit-font-smoothing:antialiased;padding-bottom:60px}
+       -webkit-font-smoothing:antialiased;padding-bottom:56px}
   body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
-       background:radial-gradient(760px 420px at 50% -140px,rgba(90,169,255,.16),transparent 70%),
-                  radial-gradient(600px 400px at 88% 10%,rgba(63,185,80,.09),transparent 70%)}
-  .wrap{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:0 18px}
+       background:radial-gradient(760px 420px at 50% -150px,rgba(14,99,156,.34),transparent 70%),
+                  radial-gradient(560px 380px at 90% 8%,rgba(78,201,176,.10),transparent 70%)}
+  .wrap{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:0 18px}
 
-  /* 顶部导航 */
   .nav{position:sticky;top:0;z-index:20;backdrop-filter:blur(12px);
-       background:rgba(10,14,19,.82);border-bottom:1px solid var(--line)}
-  .nav-in{max-width:720px;margin:0 auto;padding:10px 18px;display:flex;gap:6px;align-items:center;overflow-x:auto;
-          scrollbar-width:none}
+       background:rgba(10,14,19,.84);border-bottom:1px solid var(--line)}
+  .nav-in{max-width:760px;margin:0 auto;padding:9px 18px;display:flex;gap:5px;align-items:center;overflow-x:auto;scrollbar-width:none}
   .nav-in::-webkit-scrollbar{display:none}
-  .nav a{flex:0 0 auto;color:var(--dim);text-decoration:none;font-size:14px;padding:7px 13px;border-radius:9px;
-         transition:.15s;white-space:nowrap}
+  .nav a{flex:0 0 auto;color:var(--dim);text-decoration:none;font-size:13.5px;padding:7px 12px;border-radius:9px;transition:.15s;white-space:nowrap}
   .nav a:hover,.nav a.on{color:var(--txt);background:rgba(90,169,255,.13)}
-  .nav .brand{margin-right:auto;font-weight:800;color:var(--txt);font-size:15px;padding-left:0}
+  .nav .brand{margin-right:auto;display:flex;align-items:center;gap:8px;font-weight:800;color:var(--txt);font-size:15px;padding-left:0}
+  .nav .brand img{width:24px;height:24px;border-radius:7px}
 
-  /* Hero */
-  header.hero{text-align:center;padding:52px 0 34px}
-  .logo{width:84px;height:84px;margin:0 auto 22px;border-radius:22px;
-        background:linear-gradient(145deg,#1f6feb,#3fb950);display:grid;place-items:center;
-        font-weight:900;font-size:33px;letter-spacing:-1.5px;color:#fff;
-        box-shadow:0 14px 40px rgba(31,111,235,.4)}
-  h1{font-size:36px;line-height:1.15;letter-spacing:-1px;margin-bottom:12px}
-  .tag{color:var(--dim);font-size:15.5px;max-width:460px;margin:0 auto}
+  header.hero{text-align:center;padding:50px 0 30px}
+  .logo{width:92px;height:92px;margin:0 auto 22px;display:block;border-radius:23px;
+        box-shadow:0 16px 44px rgba(14,99,156,.5)}
+  h1{font-size:37px;line-height:1.15;letter-spacing:-1px;margin-bottom:12px}
+  .tag{color:var(--dim);font-size:15.5px;max-width:500px;margin:0 auto}
+  .tag b{color:var(--teal);font-weight:600}
   .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:22px}
-  .chip{font-size:12.5px;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:5px 12px;
-        background:rgba(255,255,255,.02)}
+  .chip{font-size:12.5px;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:5px 12px;background:rgba(255,255,255,.02)}
   .chip b{color:var(--txt);font-weight:600}
-
-  /* 按钮 */
-  .actions{margin:30px 0 10px;display:flex;flex-direction:column;gap:10px}
+  .actions{margin:28px 0 8px;display:flex;flex-direction:column;gap:10px}
   .btn{display:block;text-align:center;text-decoration:none;background:linear-gradient(180deg,#45c95c,#34a94a);
        color:#04230c;font-weight:800;font-size:17px;padding:17px;border-radius:13px;border:0;cursor:pointer;
        transition:transform .12s,box-shadow .12s;box-shadow:0 10px 30px rgba(63,185,80,.28);width:100%}
-  .btn:hover{transform:translateY(-1px);box-shadow:0 14px 36px rgba(63,185,80,.36)}
-  .btn:active{transform:translateY(0)}
-  .btn2{display:block;text-align:center;text-decoration:none;background:rgba(255,255,255,.04);
-        color:var(--txt);font-weight:600;font-size:14.5px;padding:13px;border-radius:11px;
-        border:1px solid var(--line);cursor:pointer;transition:.15s;width:100%;font-family:inherit}
+  .btn:hover{transform:translateY(-1px)}
+  .btn2{display:block;text-align:center;text-decoration:none;background:rgba(255,255,255,.04);color:var(--txt);
+        font-weight:600;font-size:14.5px;padding:13px;border-radius:11px;border:1px solid var(--line);
+        cursor:pointer;transition:.15s;width:100%;font-family:inherit}
   .btn2:hover{background:rgba(255,255,255,.08)}
-  .hint{text-align:center;color:var(--dim);font-size:12.5px;height:20px;transition:.2s}
+  .hint{text-align:center;color:var(--teal);font-size:12.5px;height:20px}
+  .stats{display:flex;justify-content:center;gap:22px;margin-top:20px;flex-wrap:wrap}
+  .stat{text-align:center}
+  .stat b{display:block;font-size:19px;color:var(--teal)}
+  .stat span{font-size:11.5px;color:var(--dim);letter-spacing:.5px}
 
-  /* 面板 / 卡片 */
-  section{scroll-margin-top:64px;padding-top:34px}
-  .h2{font-size:12.5px;text-transform:uppercase;letter-spacing:1.6px;color:var(--dim);font-weight:700;
-      margin-bottom:14px}
+  section{scroll-margin-top:62px;padding-top:38px}
+  .h2{font-size:12.5px;text-transform:uppercase;letter-spacing:1.6px;color:var(--dim);font-weight:700;margin-bottom:14px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:14px}
   .card.ok{border-color:rgba(63,185,80,.34);background:linear-gradient(180deg,rgba(63,185,80,.07),var(--card))}
   .card h3{font-size:16px;margin-bottom:10px;display:flex;align-items:center;gap:9px}
   .dot{width:8px;height:8px;border-radius:50%;background:var(--grn);flex:0 0 auto;box-shadow:0 0 12px var(--grn)}
   ul.list{list-style:none;display:grid;gap:10px;font-size:14.5px;color:#c8d5e2}
   ul.list li{padding-left:22px;position:relative}
-  ul.list li::before{content:"→";position:absolute;left:0;color:var(--grn)}
-  .kv{list-style:none;display:grid;gap:2px;font-size:14.5px}
+  ul.list li::before{content:"→";position:absolute;left:0;color:var(--teal)}
+  .kv{list-style:none;font-size:14.5px}
   .kv li{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid #1c2733}
   .kv li:last-child{border:0}
   .kv span:first-child{color:var(--dim)}
   code{font-family:ui-monospace,"JetBrains Mono",Consolas,monospace;font-size:13px;
        background:#0a1219;border:1px solid var(--line);border-radius:6px;padding:2px 7px}
 
-  /* 标签页 */
+  .grid{display:grid;gap:12px;grid-template-columns:1fr}
+  @media(min-width:560px){.grid{grid-template-columns:1fr 1fr}}
+  .feat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:17px}
+  .feat .fi{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:16px;
+            background:rgba(14,99,156,.28);margin-bottom:11px}
+  .feat h4{font-size:14.5px;margin-bottom:6px}
+  .feat p{font-size:13px;color:var(--dim);line-height:1.6}
+
+  pre{background:#0a1219;border:1px solid var(--line);border-radius:11px;padding:15px;overflow-x:auto;
+      font:13px/1.65 ui-monospace,"JetBrains Mono",Consolas,monospace;color:#c8d5e2}
+  pre .c{color:#5c7a8a} pre .k{color:#ff7b72} pre .s{color:#a5d6ff} pre .f{color:#d2a8ff}
+
   .tabs{display:flex;gap:6px;margin-bottom:16px;overflow-x:auto;scrollbar-width:none}
   .tabs::-webkit-scrollbar{display:none}
   .tab{flex:0 0 auto;background:transparent;border:1px solid var(--line);color:var(--dim);
@@ -81,7 +88,6 @@
   .tab.on{background:rgba(90,169,255,.15);border-color:rgba(90,169,255,.45);color:#cfe6ff;font-weight:600}
   .panel[hidden]{display:none!important}
 
-  /* Release 列表 */
   .rel{padding:16px 0;border-bottom:1px solid #1c2733}
   .rel:last-child{border:0}
   .rel-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:7px}
@@ -97,13 +103,11 @@
   .mini:hover{background:rgba(90,169,255,.12)}
   .loading{color:var(--dim);font-size:14px;padding:8px 0}
 
-  /* FAQ */
-  details{border:1px solid var(--line);border-radius:13px;margin-bottom:10px;overflow:hidden;
-          background:rgba(255,255,255,.015)}
+  details{border:1px solid var(--line);border-radius:13px;margin-bottom:10px;overflow:hidden;background:rgba(255,255,255,.015)}
   summary{padding:15px 18px;cursor:pointer;font-weight:600;font-size:15px;list-style:none;
           display:flex;justify-content:space-between;gap:12px;align-items:center}
   summary::-webkit-details-marker{display:none}
-  summary::after{content:"+";color:var(--dim);font-weight:400;font-size:19px;transition:.2s}
+  summary::after{content:"+";color:var(--dim);font-weight:400;font-size:19px}
   details[open] summary::after{content:"−"}
   details[open] summary{color:#cfe6ff}
   details p{padding:0 18px 16px;color:#b8c6d4;font-size:14.5px}
@@ -118,11 +122,13 @@
 
 <nav class="nav">
   <div class="nav-in">
-    <span class="brand">CodeForge</span>
+    <span class="brand"><img src="icon.svg" alt="">CodeForge</span>
     <a href="#top" class="on" data-nav>概览</a>
-    <a href="#changelog" data-nav>更新日志</a>
-    <a href="#install" data-nav>安装</a>
-    <a href="#faq" data-nav>常见问题</a>
+    <a href="#features" data-nav>功能</a>
+    <a href="#start" data-nav>上手</a>
+    <a href="#tech" data-nav>技术</a>
+    <a href="#changelog" data-nav>更新</a>
+    <a href="#faq" data-nav>FAQ</a>
     <a href="https://github.com/qqdnnb/CodeForge" target="_blank" rel="noopener">GitHub ↗</a>
   </div>
 </nav>
@@ -130,19 +136,24 @@
 <div class="wrap" id="top">
 
   <header class="hero">
-    <div class="logo">CF</div>
+    <img class="logo" src="icon.svg" alt="CodeForge 图标" width="92" height="92">
     <h1>CodeForge</h1>
-    <p class="tag">运行在 Android 上的 Python IDE。内置完整 Python 运行时，<b>装好即可写代码，不联网也能跑</b>。</p>
+    <p class="tag">在 Android 上写 Python。内置 <b>Pyodide</b>（CPython 编译为 WebAssembly），<b>完全离线</b>运行，装好即用。</p>
     <div class="chips">
       <span class="chip">版本 <b>3.4-fix</b></span>
       <span class="chip">Android <b>5.0+</b></span>
       <span class="chip">体积 <b>68.8 MB</b></span>
-      <span class="chip">离线可用 <b>✓</b></span>
+      <span class="chip">离线 <b>✓</b></span>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="st-dl">—</b><span>累计下载</span></div>
+      <div class="stat"><b id="st-rel">—</b><span>发布版本</span></div>
+      <div class="stat"><b id="st-size">63.8 MB</b><span>运行时</span></div>
     </div>
   </header>
 
   <div class="actions">
-    <a class="btn" id="dl" href="https://github.com/qqdnnb/CodeForge/releases/download/v3.4-fix/CodeForge_3.4-fix.apk">
+    <a class="btn" href="https://github.com/qqdnnb/CodeForge/releases/download/v3.4-fix/CodeForge_3.4-fix.apk">
       下载 CodeForge 3.4-fix
     </a>
     <button class="btn2" id="copy" data-url="https://github.com/qqdnnb/CodeForge/releases/download/v3.4-fix/CodeForge_3.4-fix.apk">
@@ -155,57 +166,98 @@
     <div class="card ok">
       <h3><span class="dot"></span>3.4-fix 安全修复</h3>
       <ul class="list">
-        <li>移除安装包内误打包的<b>签名私钥</b>，旧密钥已作废</li>
-        <li>更换全新签名密钥 <code>CN=CodeForge</code>，签名方案 v1+v2+v3</li>
-        <li>新增<b>应用内更新检查</b>，有新版自动弹窗提示版本号与更新内容</li>
+        <li>移除安装包内误打包的<b>签名私钥</b>，旧密钥作废</li>
+        <li>更换全新签名密钥 <code>CN=CodeForge</code>，v1+v2+v3 签名</li>
+        <li>新增<b>应用内更新检查</b>，有新版自动弹窗提示</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="h2">功能</div>
+    <div class="grid">
+      <div class="feat"><div class="fi">▶</div><h4>运行与停止</h4><p>一键执行当前脚本，可随时中断死循环或长时间运行的任务。</p></div>
+      <div class="feat"><div class="fi">&gt;</div><h4>交互式控制台</h4><p>内置 REPL，输入即时求值；输出区可一键清空。</p></div>
+      <div class="feat"><div class="fi">▤</div><h4>资源管理器</h4><p>文件树浏览，支持新建文件与新建文件夹，直接管理项目目录。</p></div>
+      <div class="feat"><div class="fi">⇄</div><h4>导入 / 导出</h4><p>把项目整体导出备份，或从外部导入，支持加载 Python 包。</p></div>
+      <div class="feat"><div class="fi">◫</div><h4>图形输出预览</h4><p>额外的预览窗口，用于查看程序产生的图形输出。</p></div>
+      <div class="feat"><div class="fi">✎</div><h4>智能编辑器</h4><p>基于 CodeMirror：语法高亮、自动补全、自动闭合括号、语法检查。</p></div>
+      <div class="feat"><div class="fi">⚙</div><h4>可调选项</h4><p>字号、自动换行、自动补全、括号闭合、lint 检查均可开关。</p></div>
+      <div class="feat"><div class="fi">⑉</div><h4>状态栏</h4><p>实时显示行号列号、缩进宽度（4 空格）与编码（UTF-8）。</p></div>
+    </div>
+  </section>
+
+  <section id="start">
+    <div class="h2">快速上手</div>
+    <div class="card">
+      <ul class="list">
+        <li>打开 App → 资源管理器里<b>新建文件</b> <code>main.py</code></li>
+        <li>写入代码 → 点<b>运行</b>，输出出现在下方控制台</li>
+        <li>需要交互时直接在控制台输入，看到 <code>&gt;&gt;&gt;</code> 提示符即可</li>
+      </ul>
+<pre><span class="c"># main.py —— 试试斐波那契</span>
+<span class="k">def</span> <span class="f">fib</span>(n):
+    a, b = <span class="s">0</span>, <span class="s">1</span>
+    <span class="k">for</span> _ <span class="k">in</span> <span class="f">range</span>(n):
+        a, b = b, a + b
+    <span class="k">return</span> a
+
+<span class="f">print</span>([<span class="f">fib</span>(i) <span class="k">for</span> i <span class="k">in</span> <span class="f">range</span>(<span class="s">10</span>)])
+
+<span class="c"># 输出: [0, 1, 1, 2, 3, 5, 8, 13, 21, 34]</span></pre>
+    </div>
+  </section>
+
+  <section id="tech">
+    <div class="h2">技术栈</div>
+    <div class="card">
+      <ul class="kv">
+        <li><span>Python 运行时</span><span>Pyodide · CPython → WebAssembly</span></li>
+        <li><span>运行时体积</span><span>63.8 MB（随包分发，离线）</span></li>
+        <li><span>代码编辑器</span><span>CodeMirror</span></li>
+        <li><span>界面层</span><span>Android WebView + 原生 HTML/CSS/JS</span></li>
+        <li><span>包管理</span><span>支持加载 Python 包</span></li>
+        <li><span>离线能力</span><span>全部本地，无需联网</span></li>
       </ul>
     </div>
   </section>
 
   <section id="changelog">
-    <div class="h2">更新日志</div>
+    <div class="h2">版本与更新</div>
     <div class="tabs" role="tablist">
       <button class="tab on" data-tab="all">全部版本</button>
       <button class="tab" data-tab="latest">最新版</button>
-      <button class="tab" data-tab="spec">技术规格</button>
+      <button class="tab" data-tab="spec">安装包信息</button>
     </div>
-
     <div class="panel" data-panel="all">
-      <div class="card">
-        <div id="rels"><p class="loading">正在从 GitHub 读取更新日志…</p></div>
-      </div>
+      <div class="card"><div id="rels"><p class="loading">正在从 GitHub 读取更新日志…</p></div></div>
     </div>
-
     <div class="panel" data-panel="latest">
-      <div class="card">
-        <div id="rel-latest"><p class="loading">读取中…</p></div>
-      </div>
+      <div class="card"><div id="rel-latest"><p class="loading">读取中…</p></div></div>
     </div>
-
     <div class="panel" data-panel="spec">
       <div class="card">
         <ul class="kv">
           <li><span>包名</span><span><code>com.codeforge.pyide</code></span></li>
-          <li><span>versionName</span><span>3.4</span></li>
-          <li><span>versionCode</span><span>29</span></li>
+          <li><span>versionName / Code</span><span>3.4 / 29</span></li>
           <li><span>minSdk</span><span>21（Android 5.0）</span></li>
           <li><span>targetSdk</span><span>34（Android 14）</span></li>
+          <li><span>APK 体积</span><span>68.8 MB</span></li>
           <li><span>签名主体</span><span><code>CN=CodeForge</code></span></li>
-          <li><span>编辑器内核</span><span>CodeMirror</span></li>
-          <li><span>运行时</span><span>内置 CPython（离线）</span></li>
+          <li><span>签名方案</span><span>v1 + v2 + v3</span></li>
         </ul>
       </div>
     </div>
   </section>
 
   <section id="install">
-    <div class="h2">安装步骤</div>
+    <div class="h2">安装</div>
     <div class="card">
       <ul class="list">
-        <li>点上方按钮下载 APK（68.8 MB）</li>
-        <li>打开下载文件，系统若提示「未知来源」，选择<b>允许安装</b></li>
-        <li>首次启动会请求<b>所有文件访问</b>权限，用于读写你的项目文件，请允许</li>
-        <li><b>从 v3.4 升级的用户注意</b>：签名已更换，必须先卸载旧版再安装新版</li>
+        <li>下载 APK（68.8 MB）</li>
+        <li>打开文件，系统提示「未知来源」时选择<b>允许安装</b></li>
+        <li>首次启动请求<b>所有文件访问</b>权限，用于读写项目文件，请允许</li>
+        <li><b>从旧版升级</b>：签名已更换，必须先卸载旧版再安装</li>
       </ul>
     </div>
   </section>
@@ -214,30 +266,35 @@
     <div class="h2">常见问题</div>
     <details>
       <summary>为什么必须卸载旧版才能装新版？</summary>
-      <p>v3.4 使用了泄露的签名密钥，修复版换成了全新的密钥。Android 要求升级包的签名与已安装版本一致，签名不同会拒绝覆盖安装，所以只能先卸载。</p>
+      <p>v3.4 使用了泄露的签名密钥，修复版换成了全新密钥。Android 要求升级包签名与已安装版本一致，签名不同会拒绝覆盖，所以只能先卸载。</p>
     </details>
     <details>
       <summary>「所有文件访问」权限是做什么的？</summary>
-      <p>CodeForge 是文件编辑器，需要读写你指定的项目目录。该权限仅在 Android 11 及以上出现；旧系统使用传统的存储权限。</p>
+      <p>CodeForge 是文件编辑器，需要读写你指定的项目目录。该权限仅在 Android 11 及以上出现；更旧系统使用传统存储权限。</p>
     </details>
     <details>
-      <summary>不联网能用吗？</summary>
-      <p>可以。Python 运行时（约 67 MB）已打包进 APK，安装后完全离线运行。只有「检查更新」需要联网。</p>
+      <summary>不联网能用吗？能装第三方库吗？</summary>
+      <p>可以。Pyodide 运行时（63.8 MB）已打包进 APK，安装后完全离线。App 提供「加载 Python 包」入口，具体可用范围取决于内置运行时包含的包。</p>
     </details>
     <details>
       <summary>更新弹窗多久检查一次？</summary>
-      <p>每次启动检查一次。点「稍后」后，该版本不再提醒；检测到更高版本时会再次弹出。</p>
+      <p>每次启动检查一次。点「稍后」后该版本不再提醒；检测到更高版本时会再次弹出。</p>
     </details>
     <details>
-      <summary>怎么自己发新版本？</summary>
-      <p>在 GitHub 建一个新的 Release（tag 形如 <code>v3.5</code>）并附上 APK，App 端会自动检测到并弹窗。生产包记得同步更新 <code>CF_VERSION</code> 常量。</p>
+      <summary>怎么发布新版本？</summary>
+      <p>在 GitHub 建新 Release（tag 形如 <code>v3.5</code>）并附 APK，App 端自动检测并弹窗。生产包记得同步更新 <code>CF_VERSION</code> 常量。</p>
+    </details>
+    <details>
+      <summary>为什么官网图标是矢量而不是图片？</summary>
+      <p>因为 App 本身用的就是矢量自适应图标（深蓝底 + 白色 <code>&lt; &gt;</code> + 青色斜杠），没有位图版本，官网直接复用了同一份矢量路径。</p>
     </details>
   </section>
 
   <footer>
     <a href="https://github.com/qqdnnb/CodeForge" target="_blank" rel="noopener">源代码与发布记录</a> ·
-    <a href="https://qqdnnb.github.io/CodeForge/" target="_blank" rel="noopener">官网</a><br>
-    © <span id="yr">2026</span> qqdnnb · 构建于 GitHub Pages
+    <a href="https://github.com/qqdnnb/CodeForge/issues" target="_blank" rel="noopener">问题反馈</a> ·
+    <a href="https://github.com/qqdnnb/CodeForge/releases" target="_blank" rel="noopener">全部版本</a><br>
+    © <span id="yr">2026</span> qqdnnb · 托管于 GitHub Pages
   </footer>
 </div>
 
@@ -246,113 +303,93 @@
   "use strict";
   var REPO="qqdnnb/CodeForge";
   var API="https://api.github.com/repos/"+REPO+"/releases";
-
-  /* 年份 */
   var yr=document.getElementById("yr"); if(yr) yr.textContent=new Date().getFullYear();
 
-  /* 复制链接 */
   var copyBtn=document.getElementById("copy"), hint=document.getElementById("hint");
   function say(t){ if(!hint) return; hint.textContent=t; clearTimeout(say._t); say._t=setTimeout(function(){hint.textContent="";},2600); }
-  if(copyBtn){
-    copyBtn.addEventListener("click",function(){
-      var u=copyBtn.getAttribute("data-url");
-      function fallback(){
-        var ta=document.createElement("textarea");
-        ta.value=u; ta.style.cssText="position:fixed;opacity:0";
-        document.body.appendChild(ta); ta.select();
-        var ok=false;
-        try{ ok=document.execCommand("copy"); }catch(e){}
-        ta.remove(); say(ok?"链接已复制":"复制失败，请长按按钮"); 
-      }
-      if(navigator.clipboard && navigator.clipboard.writeText){
-        navigator.clipboard.writeText(u).then(function(){say("链接已复制");},fallback);
-      } else fallback();
-    });
-  }
+  if(copyBtn) copyBtn.addEventListener("click",function(){
+    var u=copyBtn.getAttribute("data-url");
+    function fb(){
+      var ta=document.createElement("textarea"); ta.value=u;
+      ta.style.cssText="position:fixed;opacity:0"; document.body.appendChild(ta); ta.select();
+      var ok=false; try{ok=document.execCommand("copy");}catch(e){}
+      ta.remove(); say(ok?"链接已复制":"复制失败，请长按按钮");
+    }
+    if(navigator.clipboard&&navigator.clipboard.writeText)
+      navigator.clipboard.writeText(u).then(function(){say("链接已复制");},fb);
+    else fb();
+  });
 
-  /* 标签页 */
   var tabs=[].slice.call(document.querySelectorAll(".tab"));
   var panels=[].slice.call(document.querySelectorAll(".panel"));
   tabs.forEach(function(t){
     t.addEventListener("click",function(){
       tabs.forEach(function(x){x.classList.toggle("on",x===t);});
-      var key=t.getAttribute("data-tab");
-      panels.forEach(function(p){ p.hidden = p.getAttribute("data-panel")!==key; });
+      var k=t.getAttribute("data-tab");
+      panels.forEach(function(p){p.hidden=p.getAttribute("data-panel")!==k;});
     });
   });
-  /* 初始只显示第一页；若脚本未执行，三个面板会自然堆叠而非丢失 */
   panels.forEach(function(p){ if(p.getAttribute("data-panel")!=="all") p.hidden=true; });
 
-  /* 导航高亮 */
-  var navLinks=[].slice.call(document.querySelectorAll("[data-nav]"));
-  navLinks.forEach(function(a){
+  [].slice.call(document.querySelectorAll("[data-nav]")).forEach(function(a){
     a.addEventListener("click",function(){
-      navLinks.forEach(function(x){x.classList.toggle("on",x===a);});
+      document.querySelectorAll("[data-nav]").forEach(function(x){x.classList.toggle("on",x===a);});
     });
   });
 
-  /* 渲染 release */
-  function esc(s){ return String(s==null?"":s); }
-  function fmt(d){
-    try{ return new Date(d).toLocaleDateString("zh-CN",{year:"numeric",month:"2-digit",day:"2-digit"}); }
-    catch(e){ return ""; }
-  }
+  function fmt(d){ try{return new Date(d).toLocaleDateString("zh-CN",{year:"numeric",month:"2-digit",day:"2-digit"});}catch(e){return "";} }
   function relNode(r,isLatest){
     var box=document.createElement("div"); box.className="rel";
     var top=document.createElement("div"); top.className="rel-top";
     var tag=document.createElement("span"); tag.className="tagv"+(isLatest?"":" old"); tag.textContent=r.tag_name;
     var nm=document.createElement("span"); nm.className="rel-name"; nm.textContent=r.name||r.tag_name;
     var dt=document.createElement("span"); dt.className="rel-date"; dt.textContent=fmt(r.published_at);
-    top.appendChild(tag); top.appendChild(nm); top.appendChild(dt);
-    box.appendChild(top);
-
-    var body=document.createElement("div"); body.className="rel-body";
-    body.textContent=r.body||"（无更新说明）";
-    box.appendChild(body);
-
+    top.appendChild(tag);top.appendChild(nm);top.appendChild(dt); box.appendChild(top);
+    var b=document.createElement("div"); b.className="rel-body"; b.textContent=r.body||"（无更新说明）"; box.appendChild(b);
     var act=document.createElement("div"); act.className="rel-act";
     (r.assets||[]).forEach(function(a){
       if(!/\.apk$/i.test(a.name)) return;
       var l=document.createElement("a"); l.className="mini";
-      l.href=a.browser_download_url; l.textContent="下载 "+a.name;
-      act.appendChild(l);
+      l.href=a.browser_download_url; l.textContent="下载 "+a.name; act.appendChild(l);
     });
     var pg=document.createElement("a"); pg.className="mini"; pg.style.color="var(--dim)";
     pg.href=r.html_url; pg.textContent="Release 页面"; pg.target="_blank"; pg.rel="noopener";
-    act.appendChild(pg);
-    box.appendChild(act);
+    act.appendChild(pg); box.appendChild(act);
     return box;
   }
   function fill(el,list,isLatest){
-    if(!el) return;
-    el.innerHTML="";
+    if(!el) return; el.innerHTML="";
     if(!list.length){
-      var p=document.createElement("p"); p.className="loading";
-      p.textContent="暂无发布记录";
+      var p=document.createElement("p"); p.className="loading"; p.textContent="暂无发布记录";
       el.appendChild(p); return;
     }
-    list.forEach(function(r,i){ el.appendChild(relNode(r,isLatest&&i===0)); });
+    list.forEach(function(r,i){el.appendChild(relNode(r,isLatest&&i===0));});
   }
 
+  function setStat(id,v){ var e=document.getElementById(id); if(e) e.textContent=v; }
+
   fetch(API,{headers:{Accept:"application/vnd.github+json"}})
-    .then(function(r){ return r.ok? r.json(): Promise.reject(r.status); })
+    .then(function(r){return r.ok?r.json():Promise.reject(r.status);})
     .then(function(list){
       list=list.filter(function(r){return !r.draft;});
       fill(document.getElementById("rels"),list,true);
       fill(document.getElementById("rel-latest"),list.slice(0,1),true);
+      setStat("st-rel",list.length);
+      var dl=0;
+      list.forEach(function(r){(r.assets||[]).forEach(function(a){dl+=a.download_count||0;});});
+      setStat("st-dl",dl);
     })
     .catch(function(){
       ["rels","rel-latest"].forEach(function(id){
-        var el=document.getElementById(id);
-        if(!el) return;
+        var el=document.getElementById(id); if(!el) return;
         el.innerHTML="";
         var p=document.createElement("p"); p.className="loading";
         p.appendChild(document.createTextNode("读取失败，请直接访问 "));
         var a=document.createElement("a"); a.href="https://github.com/qqdnnb/CodeForge/releases";
         a.textContent="Releases 页面"; a.style.color="var(--blu)";
-        p.appendChild(a);
-        el.appendChild(p);
+        p.appendChild(a); el.appendChild(p);
       });
+      setStat("st-rel","—"); setStat("st-dl","—");
     });
 })();
 </script>
