@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CodeForge — Android 上的 Python IDE</title>
+<meta name="description" content="CodeForge 是一个运行在 Android 上的 Python IDE，内置 Python 运行时，离线可用。">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{--bg:#0b0f14;--card:#141b23;--line:#22303d;--txt:#e6edf3;--dim:#8b98a5;--grn:#3fb950;--blu:#58a6ff}
+  body{background:var(--bg);color:var(--txt);font:16px/1.7 -apple-system,"Noto Sans CJK SC","PingFang SC",system-ui,sans-serif;
+       min-height:100vh;display:flex;justify-content:center;padding:40px 20px;
+       background-image:radial-gradient(900px 400px at 50% -80px,rgba(88,166,255,.13),transparent)}
+  .wrap{width:100%;max-width:660px}
+  header{text-align:center;margin-bottom:36px}
+  .logo{width:76px;height:76px;margin:0 auto 20px;border-radius:20px;
+        background:linear-gradient(145deg,#1f6feb,#3fb950);display:grid;place-items:center;
+        font-weight:800;font-size:30px;letter-spacing:-1px;color:#fff;
+        box-shadow:0 10px 34px rgba(31,111,235,.36)}
+  h1{font-size:34px;letter-spacing:-.5px;margin-bottom:10px}
+  .tag{color:var(--dim);font-size:15px}
+  .btn{display:block;text-align:center;text-decoration:none;background:var(--grn);color:#05230d;
+       font-weight:700;font-size:17px;padding:16px;border-radius:12px;margin:28px 0 12px;
+       transition:transform .12s,filter .12s;box-shadow:0 8px 26px rgba(63,185,80,.26)}
+  .btn:hover{transform:translateY(-1px);filter:brightness(1.07)}
+  .sub{text-align:center;color:var(--dim);font-size:13px}
+  .sub a{color:var(--blu);text-decoration:none}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin-top:26px}
+  .card h2{font-size:14px;text-transform:uppercase;letter-spacing:1.4px;color:var(--dim);
+           font-weight:600;margin-bottom:16px}
+  .meta{list-style:none;display:grid;gap:11px;font-size:14.5px}
+  .meta li{display:flex;justify-content:space-between;gap:14px;border-bottom:1px solid #1b2530;padding-bottom:10px}
+  .meta li:last-child{border:0;padding-bottom:0}
+  .meta span:first-child{color:var(--dim)}
+  code{font-family:ui-monospace,"JetBrains Mono",Consolas,monospace;font-size:13px;
+       background:#0b131a;border:1px solid var(--line);border-radius:5px;padding:2px 7px}
+  ul.list{list-style:none;display:grid;gap:11px;font-size:14.5px;color:#c6d2de}
+  ul.list li{padding-left:24px;position:relative}
+  ul.list li::before{content:"→";position:absolute;left:0;color:var(--grn)}
+  .warn{background:rgba(210,153,34,.1);border-color:rgba(210,153,34,.36)}
+  .warn h2{color:#d29922}
+  footer{text-align:center;color:#5c6b7a;font-size:12.5px;margin-top:34px;line-height:2}
+  footer a{color:var(--dim);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">CF</div>
+    <h1>CodeForge</h1>
+    <p class="tag">Android 上的 Python IDE · 内置运行时 · 离线可用</p>
+  </header>
+
+  <a class="btn" href="https://github.com/qqdnnb/CodeForge/releases/download/v3.4/CodeForge_3.4.apk">
+    下载 CodeForge 3.4 &nbsp;·&nbsp; 69.3 MB
+  </a>
+  <p class="sub">Android 7.0+ &nbsp;|&nbsp; <a href="https://github.com/qqdnnb/CodeForge/releases">查看所有版本</a></p>
+
+  <div class="card">
+    <h2>版本信息</h2>
+    <ul class="meta">
+      <li><span>版本</span><span><b>3.4</b> &nbsp;(versionCode 29)</span></li>
+      <li><span>包名</span><span><code>com.codeforge.pyide</code></span></li>
+      <li><span>安装目标</span><span>targetSdk 34 &nbsp;(Android 14)</span></li>
+      <li><span>文件大小</span><span>69.3 MB</span></li>
+      <li><span>编辑器内核</span><span>CodeMirror</span></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>特点</h2>
+    <ul class="list">
+      <li>把 Python 运行时打包进 APK，<b>装好即可运行，不联网也能写代码</b></li>
+      <li>内置代码编辑器，支持语法高亮与自动补全括号</li>
+      <li>带文件浏览器，可直接操作本地文件系统</li>
+    </ul>
+  </div>
+
+  <div class="card warn">
+    <h2>安装须知</h2>
+    <ul class="list">
+      <li>本应用申请「所有文件访问」权限，用于读写你的项目文件</li>
+      <li>APK 来自 GitHub 官方直链，如系统提示"未知来源"，属正常现象</li>
+    </ul>
+  </div>
+
+  <footer>
+    <a href="https://github.com/qqdnnb/CodeForge">Source &amp; Releases on GitHub</a><br>
+    © 2026 qqdnnb
+  </footer>
+</div>
+</body>
+</html>
