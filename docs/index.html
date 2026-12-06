@@ -23,9 +23,6 @@
        font-weight:700;font-size:17px;padding:16px;border-radius:12px;margin:28px 0 12px;
        transition:transform .12s,filter .12s;box-shadow:0 8px 26px rgba(63,185,80,.26)}
   .btn:hover{transform:translateY(-1px);filter:brightness(1.07)}
-  .btn.off{background:#1b2530;color:#7d8b99;border:1px solid var(--line);
-           box-shadow:none;cursor:default;font-weight:600}
-  .btn.off:hover{transform:none;filter:none}
   .sub{text-align:center;color:var(--dim);font-size:13px}
   .sub a{color:var(--blu);text-decoration:none}
   .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin-top:26px}
@@ -40,9 +37,8 @@
   ul.list{list-style:none;display:grid;gap:11px;font-size:14.5px;color:#c6d2de}
   ul.list li{padding-left:24px;position:relative}
   ul.list li::before{content:"→";position:absolute;left:0;color:var(--grn)}
-  .warn{background:rgba(210,153,34,.1);border-color:rgba(210,153,34,.36)}
-  .warn h2{color:#d29922}
-  .warn ul.list li::before{content:"!";color:#d29922;font-weight:800}
+  .ok{background:rgba(63,185,80,.09);border-color:rgba(63,185,80,.36)}
+  .ok h2{color:var(--grn)}
   footer{text-align:center;color:#5c6b7a;font-size:12.5px;margin-top:34px;line-height:2}
   footer a{color:var(--dim);text-decoration:none}
 </style>
@@ -55,27 +51,29 @@
     <p class="tag">Android 上的 Python IDE · 内置运行时 · 离线可用</p>
   </header>
 
-  <div class="btn off">v3.4 已下架</div>
-  <p class="sub">因签名安全问题已撤回，修复版本准备中 &nbsp;|&nbsp; <a href="https://github.com/qqdnnb/CodeForge">关注仓库动态</a></p>
+  <a class="btn" href="https://github.com/qqdnnb/CodeForge/releases/download/v3.4-fix/CodeForge_3.4-fix.apk">
+    下载 CodeForge 3.4-fix &nbsp;·&nbsp; 68.8 MB
+  </a>
+  <p class="sub">Android 5.0+ &nbsp;|&nbsp; <a href="https://github.com/qqdnnb/CodeForge/releases">查看所有版本</a> &nbsp;|&nbsp; 内置更新检查</p>
 
-  <div class="card warn">
-    <h2>关于本次下架</h2>
+  <div class="card ok">
+    <h2>本次更新（安全修复）</h2>
     <ul class="list">
-      <li>v3.4 安装包内误打包了应用签名私钥，该密钥已视为泄露</li>
-      <li>为保证安全，该版本已从仓库完全移除，请不要使用任何此前下载的副本</li>
-      <li>修复版本将使用全新签名密钥，届时需卸载旧版后重新安装</li>
+      <li>移除安装包内误打包的<b>签名私钥</b>，旧密钥已作废</li>
+      <li>更换全新签名密钥 <code>CN=CodeForge</code>，签名方案 v1+v2+v3</li>
+      <li>新增<b>应用内更新检查</b>：启动时自动检测最新版本，有新版即弹窗提示版本号与更新内容</li>
     </ul>
   </div>
 
   <div class="card">
-    <h2>版本信息（v3.4 · 已下架）</h2>
+    <h2>版本信息</h2>
     <ul class="meta">
-      <li><span>版本</span><span><b>3.4</b> &nbsp;(versionCode 29)</span></li>
+      <li><span>版本</span><span><b>3.4-fix</b> &nbsp;(versionCode 29)</span></li>
       <li><span>包名</span><span><code>com.codeforge.pyide</code></span></li>
       <li><span>最低系统</span><span>Android 5.0 &nbsp;(minSdk 21)</span></li>
       <li><span>安装目标</span><span>targetSdk 34 &nbsp;(Android 14)</span></li>
-      <li><span>文件大小</span><span>69.3 MB</span></li>
-      <li><span>编辑器内核</span><span>CodeMirror</span></li>
+      <li><span>文件大小</span><span>68.8 MB</span></li>
+      <li><span>签名主体</span><span><code>CN=CodeForge</code></span></li>
     </ul>
   </div>
 
