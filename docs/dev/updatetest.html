@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>更新弹窗测试</title>
+<style>body{background:#0b0f14;color:#e6edf3;font:15px/1.7 system-ui,sans-serif;padding:24px}
+h1{font-size:20px;margin-bottom:8px}p{color:#8b98a5;font-size:13px}</style></head>
+<body>
+<h1>更新弹窗测试页</h1>
+<p>模拟当前版本 v3.0，连接真实 GitHub API 检查最新 Release。</p>
+<p id="log">等待脚本…</p>
+<script>
+  window.CF_VERSION = "v3.0";
+  // 测试钩子：只用真实 API；若 API 失败则用内置样本兜底验证渲染
+  setTimeout(function(){
+    var el = document.getElementById('log');
+    if (el && !document.getElementById('cf-update-mask')) {
+      el.textContent = '未触发（当前可能没有 Release，或最新版本不高于 v3.0）';
+    }
+  }, 5000);
+</script>
+<script src="update-check.js"></script>
+</body></html>
