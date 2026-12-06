@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>CodeForge - Python IDE</title>
+<link rel="stylesheet" href="vendor/codemirror/codemirror.min.css">
+<link rel="stylesheet" href="vendor/codemirror/show-hint.min.css">
+<link rel="stylesheet" href="vendor/codemirror/foldgutter.min.css">
+<link rel="stylesheet" href="vendor/codemirror/lint.min.css">
+<link rel="stylesheet" href="css/style.css">
+
+<style id="demo-patch">
+  #loading-overlay{display:none!important}
+  #dialog-overlay{display:none!important}
+  #demo-banner{position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(14,99,156,.96);
+    color:#dbeafe;font:12px/1.5 system-ui,sans-serif;padding:6px 10px;text-align:center;letter-spacing:.3px}
+</style>
+<script>
+  window.loadPyodide=function(){return Promise.reject(new Error("在线预览未包含 Python 运行时（63.8 MB），请在 App 内运行"));};
+</script>
+</head>
+<body>
+<div id="demo-banner">在线实况预览 · 界面来自 App 原包 assets/ · Python 运行时未加载</div>
+
+<!-- 顶部工具栏 -->
+<header id="toolbar">
+  <div class="toolbar-left">
+    <button id="btn-menu" class="icon-btn" title="菜单">&#9776;</button>
+    <span class="app-title">CodeForge <span class="app-subtitle">Python IDE</span></span>
+  </div>
+  <div class="toolbar-center">
+    <button id="btn-new" class="tool-btn" title="新建文件">＋ 新建</button>
+    <button id="btn-open" class="tool-btn" title="打开文件">打开</button>
+    <button id="btn-save" class="tool-btn" title="保存文件">保存</button>
+  </div>
+  <div class="toolbar-right">
+    <button id="btn-run" class="run-btn" title="运行代码 (Ctrl+Enter)">&#9654; 运行</button>
+    <button id="btn-stop" class="tool-btn stop-btn" title="停止" style="display:none">&#9632; 停止</button>
+    <button id="btn-more" class="icon-btn" title="更多">&#8942;</button>
+  </div>
+</header>
+
+<!-- 主体区域 -->
+<div id="main-container">
+
+  <!-- 左侧文件树面板 -->
+  <aside id="sidebar" class="panel">
+    <div class="panel-header">
+      <span>资源管理器</span>
+      <div class="panel-actions">
+        <button id="btn-newfile" class="mini-btn" title="新建文件">&#43;</button>
+        <button id="btn-newfolder" class="mini-btn" title="新建文件夹">&#128193;</button>
+        <button id="btn-refresh" class="mini-btn" title="刷新">&#8635;</button>
+      </div>
+    </div>
+    <div class="panel-title-row" id="project-name">
+      <span class="chevron">&#9660;</span> PYTHON 项目
+    </div>
+    <div id="file-tree" class="file-tree"></div>
+    <div class="sidebar-footer">
+      <button id="btn-import" class="foot-btn">导入文件</button>
+      <button id="btn-export" class="foot-btn">导出项目</button>
+    </div>
+  </aside>
+
+  <!-- 可拖拽分隔条 -->
+  <div class="splitter" id="splitter-1"></div>
+
+  <!-- 中央编辑区 -->
+  <section id="editor-area">
+    <!-- 标签页栏 -->
+    <div id="tab-bar" class="tab-bar"></div>
+    <!-- CodeMirror 挂载点 -->
+    <div id="editor-wrapper">
+      <textarea id="code-editor"></textarea>
+    </div>
+    <!-- 语法错误提示 -->
+    <div id="error-bar" class="error-bar" style="display:none"></div>
+  </section>
+
+  <!-- 可拖拽分隔条 -->
+  <div class="splitter" id="splitter-2"></div>
+
+  <!-- 右侧输出面板 -->
+  <aside id="output-panel" class="panel">
+    <div class="panel-header">
+      <div class="output-tabs">
+        <button class="output-tab active" data-tab="console">控制台</button>
+        <button class="output-tab" data-tab="preview">预览</button>
+        <button class="output-tab" data-tab="packages">库管理</button>
+      </div>
+      <div class="panel-actions">
+        <button id="btn-clear-output" class="mini-btn" title="清空">&#10005;</button>
+      </div>
+    </div>
+
+    <!-- 控制台 -->
+    <div id="tab-console" class="output-content active">
+      <div id="console-output" class="console-output"></div>
+      <div class="console-input-row">
+        <span class="prompt">&gt;&gt;&gt;</span>
+        <input type="text" id="console-input" placeholder="输入 Python 表达式 (REPL)" autocomplete="off">
+      </div>
+    </div>
+
+    <!-- 预览（图形输出） -->
+    <div id="tab-preview" class="output-content">
+      <div class="preview-toolbar">
+        <button id="btn-preview-refresh" class="mini-btn">刷新预览</button>
+        <span id="preview-status">等待图形输出…</span>
+      </div>
+      <div id="preview-canvas" class="preview-canvas">
+        <div class="preview-placeholder">运行包含 matplotlib / turtle / PIL 的代码后，图形将在此处显示</div>
+      </div>
+    </div>
+
+    <!-- 库管理 -->
+    <div id="tab-packages" class="output-content">
+      <div class="packages-header">
+        <input type="text" id="package-search" placeholder="搜索 Python 库…">
+        <button id="btn-load-package" class="mini-btn">加载</button>
+      </div>
+      <div id="package-status" class="package-status">Python 运行时状态：加载中…</div>
+      <div id="package-list" class="package-list"></div>
+      <div class="packages-note">常用库：numpy, matplotlib, pandas, PIL, turtle, random, math, json, re, datetime</div>
+    </div>
+  </aside>
+
+</div>
+
+<!-- 底部状态栏 -->
+<footer id="statusbar">
+  <span id="status-file">未打开文件</span>
+  <span id="status-python">Python 加载中…</span>
+  <span id="status-cursor">行 1, 列 1</span>
+  <span id="status-encoding">UTF-8</span>
+  <span id="status-indent">空格: 4</span>
+  <span id="status-msg"></span>
+</footer>
+
+<!-- 侧边菜单抽屉 -->
+<div id="drawer-overlay" class="drawer-overlay" style="display:none"></div>
+<div id="drawer" class="drawer" style="display:none">
+  <div class="drawer-header">CodeForge 设置</div>
+  <div class="drawer-section">
+    <div class="drawer-section-title">主题</div>
+    <button class="theme-btn active" data-theme="dark">深色</button>
+    <button class="theme-btn" data-theme="light">浅色</button>
+  </div>
+  <div class="drawer-section">
+    <div class="drawer-section-title">编辑器</div>
+    <label class="drawer-label"><input type="checkbox" id="opt-autocomplete" checked> 代码自动补全</label>
+    <label class="drawer-label"><input type="checkbox" id="opt-lint" checked> 实时语法检测</label>
+    <label class="drawer-label"><input type="checkbox" id="opt-closebrackets" checked> 自动闭合括号</label>
+    <label class="drawer-label"><input type="checkbox" id="opt-linewrap"> 自动换行</label>
+    <label class="drawer-label">字体大小 <input type="range" id="opt-fontsize" min="10" max="24" value="14"></label>
+  </div>
+  <div class="drawer-section">
+    <div class="drawer-section-title">关于</div>
+    <p class="about-text">CodeForge Python IDE v1.0<br>基于 Pyodide 运行时<br>专业移动端编程工具</p>
+  </div>
+</div>
+
+<!-- 加载遮罩 -->
+<div id="loading-overlay">
+  <div class="loading-box">
+    <div class="loading-logo">CF</div>
+    <div class="loading-text">正在初始化 Python 运行时…</div>
+    <div class="loading-progress"><div id="loading-bar"></div></div>
+    <div id="loading-detail" class="loading-detail"></div>
+  </div>
+</div>
+
+<!-- 确认对话框 -->
+<div id="dialog-overlay" class="dialog-overlay" style="display:none">
+  <div class="dialog-box">
+    <div id="dialog-title" class="dialog-title">提示</div>
+    <div id="dialog-message" class="dialog-message"></div>
+    <div id="dialog-input-wrap" style="display:none"><input type="text" id="dialog-input"></div>
+    <div class="dialog-buttons">
+      <button id="dialog-cancel" class="dialog-btn">取消</button>
+      <button id="dialog-ok" class="dialog-btn primary">确定</button>
+    </div>
+  </div>
+</div>
+
+<script src="vendor/codemirror/codemirror.min.js"></script>
+<script src="vendor/codemirror/python.min.js"></script>
+<script src="vendor/codemirror/show-hint.min.js"></script>
+<script src="vendor/codemirror/closebrackets.min.js"></script>
+<script src="vendor/codemirror/matchbrackets.min.js"></script>
+<script src="vendor/codemirror/active-line.min.js"></script>
+<script src="vendor/codemirror/foldcode.min.js"></script>
+<script src="vendor/codemirror/foldgutter.min.js"></script>
+<script src="vendor/codemirror/lint.min.js"></script>
+<script src="js/filesystem.js"></script>
+<script src="js/python.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/app.js"></script>
+<script>window.CF_VERSION="v3.4-fix";</script>
+</body>
+</html>

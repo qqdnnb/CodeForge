@@ -6,391 +6,474 @@
 <title>CodeForge — Android 上的 Python IDE</title>
 <meta name="description" content="CodeForge 是运行在 Android 上的 Python IDE，内置 Pyodide（CPython 编译为 WebAssembly），完全离线可用。">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
-<meta name="theme-color" content="#0E639C">
+<meta name="theme-color" content="#060a0f">
 <style>
-  *{box-sizing:border-box;margin:0;padding:0}
-  :root{--bg:#0a0e13;--card:#151d26;--line:#243141;--txt:#e8eef4;--dim:#8b9aab;
-        --grn:#3fb950;--blu:#5aa9ff;--teal:#4EC9B0;--navy:#0E639C}
-  html{scroll-behavior:smooth}
-  body{background:var(--bg);color:var(--txt);font:16px/1.7 -apple-system,"Noto Sans CJK SC","PingFang SC",system-ui,sans-serif;
-       -webkit-font-smoothing:antialiased;padding-bottom:56px}
-  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
-       background:radial-gradient(760px 420px at 50% -150px,rgba(14,99,156,.34),transparent 70%),
-                  radial-gradient(560px 380px at 90% 8%,rgba(78,201,176,.10),transparent 70%)}
-  .wrap{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:0 18px}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#060a0f;--bg2:#0b1119;--panel:#0e1620;--line:#1b2836;--line2:#26384a;
+  --txt:#e9f1f8;--dim:#7d8fa3;--dim2:#5a6b7d;
+  --teal:#4EC9B0;--navy:#0E639C;--blue:#58a6ff;--grn:#3fb950;
+  --mono:ui-monospace,"JetBrains Mono",SFMono-Regular,Consolas,monospace;
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--txt);font:16px/1.75 -apple-system,"Noto Sans CJK SC","PingFang SC",system-ui,sans-serif;
+     -webkit-font-smoothing:antialiased;overflow-x:hidden}
+/* 网格背景 */
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(rgba(78,201,176,.055) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(78,201,176,.055) 1px,transparent 1px);
+  background-size:52px 52px;
+  -webkit-mask-image:radial-gradient(ellipse 80% 55% at 50% 0%,#000 25%,transparent 78%);
+          mask-image:radial-gradient(ellipse 80% 55% at 50% 0%,#000 25%,transparent 78%)}
+body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(700px 420px at 50% -140px,rgba(14,99,156,.40),transparent 68%),
+             radial-gradient(500px 340px at 92% 6%,rgba(78,201,176,.10),transparent 72%)}
+.wrap{position:relative;z-index:1;max-width:820px;margin:0 auto;padding:0 20px}
 
-  .nav{position:sticky;top:0;z-index:20;backdrop-filter:blur(12px);
-       background:rgba(10,14,19,.84);border-bottom:1px solid var(--line)}
-  .nav-in{max-width:760px;margin:0 auto;padding:9px 18px;display:flex;gap:5px;align-items:center;overflow-x:auto;scrollbar-width:none}
-  .nav-in::-webkit-scrollbar{display:none}
-  .nav a{flex:0 0 auto;color:var(--dim);text-decoration:none;font-size:13.5px;padding:7px 12px;border-radius:9px;transition:.15s;white-space:nowrap}
-  .nav a:hover,.nav a.on{color:var(--txt);background:rgba(90,169,255,.13)}
-  .nav .brand{margin-right:auto;display:flex;align-items:center;gap:8px;font-weight:800;color:var(--txt);font-size:15px;padding-left:0}
-  .nav .brand img{width:24px;height:24px;border-radius:7px}
+/* 导航 */
+.nav{position:sticky;top:0;z-index:50;border-bottom:1px solid transparent;transition:border-color .3s,background .3s}
+.nav.solid{background:rgba(6,10,15,.78);backdrop-filter:blur(14px);border-bottom-color:var(--line)}
+.nav-in{max-width:820px;margin:0 auto;padding:10px 20px;display:flex;gap:4px;align-items:center;overflow-x:auto;scrollbar-width:none}
+.nav-in::-webkit-scrollbar{display:none}
+.nav a{flex:0 0 auto;color:var(--dim);text-decoration:none;font-size:13px;padding:7px 11px;border-radius:8px;
+       transition:color .2s,background .2s;white-space:nowrap;font-family:var(--mono);letter-spacing:.2px}
+.nav a:hover,.nav a.on{color:var(--txt);background:rgba(78,201,176,.10)}
+.nav .brand{margin-right:auto;display:flex;align-items:center;gap:9px;font-weight:700;color:var(--txt);
+            font-size:14.5px;padding-left:0;letter-spacing:.3px;font-family:inherit}
+.nav .brand img{width:23px;height:23px;border-radius:6px}
 
-  header.hero{text-align:center;padding:50px 0 30px}
-  .logo{width:92px;height:92px;margin:0 auto 22px;display:block;border-radius:23px;
-        box-shadow:0 16px 44px rgba(14,99,156,.5)}
-  h1{font-size:37px;line-height:1.15;letter-spacing:-1px;margin-bottom:12px}
-  .tag{color:var(--dim);font-size:15.5px;max-width:500px;margin:0 auto}
-  .tag b{color:var(--teal);font-weight:600}
-  .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:22px}
-  .chip{font-size:12.5px;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:5px 12px;background:rgba(255,255,255,.02)}
-  .chip b{color:var(--txt);font-weight:600}
-  .actions{margin:28px 0 8px;display:flex;flex-direction:column;gap:10px}
-  .btn{display:block;text-align:center;text-decoration:none;background:linear-gradient(180deg,#45c95c,#34a94a);
-       color:#04230c;font-weight:800;font-size:17px;padding:17px;border-radius:13px;border:0;cursor:pointer;
-       transition:transform .12s,box-shadow .12s;box-shadow:0 10px 30px rgba(63,185,80,.28);width:100%}
-  .btn:hover{transform:translateY(-1px)}
-  .btn2{display:block;text-align:center;text-decoration:none;background:rgba(255,255,255,.04);color:var(--txt);
-        font-weight:600;font-size:14.5px;padding:13px;border-radius:11px;border:1px solid var(--line);
-        cursor:pointer;transition:.15s;width:100%;font-family:inherit}
-  .btn2:hover{background:rgba(255,255,255,.08)}
-  .hint{text-align:center;color:var(--teal);font-size:12.5px;height:20px}
-  .stats{display:flex;justify-content:center;gap:22px;margin-top:20px;flex-wrap:wrap}
-  .stat{text-align:center}
-  .stat b{display:block;font-size:19px;color:var(--teal)}
-  .stat span{font-size:11.5px;color:var(--dim);letter-spacing:.5px}
+/* Hero */
+header.hero{padding:74px 0 20px;text-align:center;position:relative}
+.hero>*{animation:rise .9s var(--ease) both}
+.hero .logo{animation-delay:.05s}
+.hero h1{animation-delay:.12s}
+.hero .sub{animation-delay:.2s}
+.hero .chips{animation-delay:.28s}
+.hero .stats{animation-delay:.36s}
+.hero .actions{animation-delay:.44s}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+.logo{width:96px;height:96px;margin:0 auto 26px;display:block;border-radius:24px;
+      box-shadow:0 0 0 1px rgba(78,201,176,.18),0 18px 60px rgba(14,99,156,.55);position:relative}
+.logo::after{content:"";position:absolute;inset:-14px;border-radius:34px;z-index:-1;
+      background:radial-gradient(circle,rgba(78,201,176,.22),transparent 66%);
+      animation:pulse 4.5s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.45;transform:scale(.96)}50%{opacity:.9;transform:scale(1.06)}}
+h1{font-size:clamp(34px,8vw,46px);line-height:1.1;letter-spacing:-1.4px;margin-bottom:16px;font-weight:800}
+h1 em{font-style:normal;color:var(--teal)}
+.sub{color:var(--dim);font-size:16px;max-width:540px;margin:0 auto}
+.sub code{color:var(--teal)}
+.chips{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:24px}
+.chip{font:12px/1 var(--mono);color:var(--dim);border:1px solid var(--line2);border-radius:6px;
+      padding:7px 11px;background:rgba(255,255,255,.015);letter-spacing:.3px}
+.chip b{color:var(--teal);font-weight:600}
+.stats{display:flex;justify-content:center;gap:30px;margin-top:30px;flex-wrap:wrap}
+.stat b{display:block;font:700 22px/1.2 var(--mono);color:var(--txt);letter-spacing:-.5px}
+.stat span{font-size:11px;color:var(--dim2);letter-spacing:1.2px;text-transform:uppercase}
+.actions{margin:34px 0 6px;display:flex;flex-direction:column;gap:10px}
+.btn{display:block;text-align:center;text-decoration:none;position:relative;overflow:hidden;
+     background:linear-gradient(180deg,#4bd469,#349e49);color:#041f0b;font-weight:800;font-size:16.5px;
+     padding:16px;border-radius:11px;border:0;cursor:pointer;transition:transform .16s var(--ease),box-shadow .16s;
+     box-shadow:0 10px 34px rgba(63,185,80,.26)}
+.btn:hover{transform:translateY(-2px);box-shadow:0 16px 44px rgba(63,185,80,.36)}
+.btn::after{content:"";position:absolute;top:0;left:-120%;width:60%;height:100%;
+     background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);
+     transition:left .65s var(--ease)}
+.btn:hover::after{left:130%}
+.btn2{display:block;text-align:center;text-decoration:none;background:rgba(255,255,255,.03);color:var(--txt);
+      font-weight:600;font-size:14px;padding:12px;border-radius:10px;border:1px solid var(--line2);
+      cursor:pointer;transition:.18s;width:100%;font-family:var(--mono)}
+.btn2:hover{background:rgba(78,201,176,.10);border-color:rgba(78,201,176,.42)}
+.hint{text-align:center;color:var(--teal);font:12px/1 var(--mono);height:18px;margin-top:10px}
 
-  section{scroll-margin-top:62px;padding-top:38px}
-  .h2{font-size:12.5px;text-transform:uppercase;letter-spacing:1.6px;color:var(--dim);font-weight:700;margin-bottom:14px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:14px}
-  .card.ok{border-color:rgba(63,185,80,.34);background:linear-gradient(180deg,rgba(63,185,80,.07),var(--card))}
-  .card h3{font-size:16px;margin-bottom:10px;display:flex;align-items:center;gap:9px}
-  .dot{width:8px;height:8px;border-radius:50%;background:var(--grn);flex:0 0 auto;box-shadow:0 0 12px var(--grn)}
-  ul.list{list-style:none;display:grid;gap:10px;font-size:14.5px;color:#c8d5e2}
-  ul.list li{padding-left:22px;position:relative}
-  ul.list li::before{content:"→";position:absolute;left:0;color:var(--teal)}
-  .kv{list-style:none;font-size:14.5px}
-  .kv li{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid #1c2733}
-  .kv li:last-child{border:0}
-  .kv span:first-child{color:var(--dim)}
-  code{font-family:ui-monospace,"JetBrains Mono",Consolas,monospace;font-size:13px;
-       background:#0a1219;border:1px solid var(--line);border-radius:6px;padding:2px 7px}
+/* 区块标头 */
+section{padding-top:64px;scroll-margin-top:60px}
+.sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:20px;
+          border-bottom:1px solid var(--line);padding-bottom:12px}
+.sec-no{font:600 11px/1 var(--mono);color:var(--teal);letter-spacing:1.5px;opacity:.85}
+.sec-title{font-size:19px;font-weight:700;letter-spacing:-.2px}
+.sec-desc{color:var(--dim2);font-size:12.5px;margin-left:auto;font-family:var(--mono)}
 
-  .grid{display:grid;gap:12px;grid-template-columns:1fr}
-  @media(min-width:560px){.grid{grid-template-columns:1fr 1fr}}
-  .feat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:17px}
-  .feat .fi{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:16px;
-            background:rgba(14,99,156,.28);margin-bottom:11px}
-  .feat h4{font-size:14.5px;margin-bottom:6px}
-  .feat p{font-size:13px;color:var(--dim);line-height:1.6}
+/* 设备框 */
+.devices{display:flex;justify-content:center;gap:26px;flex-wrap:wrap;align-items:flex-start}
+.phone{position:relative;width:300px;flex:0 0 auto}
+.phone-body{position:relative;border:1px solid var(--line2);border-radius:30px;padding:9px;
+   background:linear-gradient(160deg,#131c26,#0a1017);box-shadow:0 26px 70px rgba(0,0,0,.72),
+   inset 0 1px 0 rgba(255,255,255,.05)}
+.phone-body::before{content:"";position:absolute;top:0;left:0;right:0;bottom:0;border-radius:30px;pointer-events:none;
+   box-shadow:inset 0 0 40px rgba(78,201,176,.07)}
+.phone-notch{position:absolute;top:15px;left:50%;transform:translateX(-50%);width:74px;height:5px;
+   border-radius:3px;background:#04070a;z-index:3}
+.phone-screen{display:block;width:100%;height:600px;border:0;border-radius:23px;background:#0d1117;position:relative;z-index:2}
+.phone-cap{text-align:center;margin-top:13px;font:11.5px/1.5 var(--mono);color:var(--dim2);letter-spacing:.2px}
+.phone-cap b{color:var(--teal);font-weight:600}
 
-  pre{background:#0a1219;border:1px solid var(--line);border-radius:11px;padding:15px;overflow-x:auto;
-      font:13px/1.65 ui-monospace,"JetBrains Mono",Consolas,monospace;color:#c8d5e2}
-  pre .c{color:#5c7a8a} pre .k{color:#ff7b72} pre .s{color:#a5d6ff} pre .f{color:#d2a8ff}
+.note{background:rgba(14,99,156,.10);border:1px solid rgba(88,166,255,.22);border-radius:12px;
+      padding:15px 18px;margin-top:20px;font-size:13.5px;color:#a9c3da;line-height:1.75}
+.note b{color:#cfe6ff}
 
-  .tabs{display:flex;gap:6px;margin-bottom:16px;overflow-x:auto;scrollbar-width:none}
-  .tabs::-webkit-scrollbar{display:none}
-  .tab{flex:0 0 auto;background:transparent;border:1px solid var(--line);color:var(--dim);
-       padding:9px 15px;border-radius:10px;font-size:14px;cursor:pointer;font-family:inherit;transition:.15s}
-  .tab:hover{color:var(--txt);background:rgba(255,255,255,.05)}
-  .tab.on{background:rgba(90,169,255,.15);border-color:rgba(90,169,255,.45);color:#cfe6ff;font-weight:600}
-  .panel[hidden]{display:none!important}
+/* 功能卡 */
+.grid{display:grid;gap:11px;grid-template-columns:1fr}
+@media(min-width:600px){.grid{grid-template-columns:1fr 1fr}}
+.feat{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:18px;
+      transition:transform .28s var(--ease),border-color .28s,box-shadow .28s;position:relative;overflow:hidden}
+.feat:hover{transform:translateY(-3px);border-color:rgba(78,201,176,.34);box-shadow:0 14px 40px rgba(0,0,0,.5)}
+.feat::before{content:"";position:absolute;inset:0;opacity:0;transition:opacity .3s;pointer-events:none;
+      background:radial-gradient(340px 120px at 20% 0%,rgba(78,201,176,.10),transparent 70%)}
+.feat:hover::before{opacity:1}
+.fn{font:600 10.5px/1 var(--mono);color:var(--teal);letter-spacing:1.4px;opacity:.75}
+.feat h4{font-size:14.5px;margin:9px 0 6px;position:relative}
+.feat p{font-size:12.5px;color:var(--dim);line-height:1.65;position:relative}
 
-  .rel{padding:16px 0;border-bottom:1px solid #1c2733}
-  .rel:last-child{border:0}
-  .rel-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:7px}
-  .tagv{font-size:12.5px;font-weight:700;color:#04230c;background:var(--grn);padding:3px 9px;border-radius:6px}
-  .tagv.old{background:#3a4756;color:#c3d0dc}
-  .rel-name{font-weight:700;font-size:15px}
-  .rel-date{color:var(--dim);font-size:12.5px;margin-left:auto}
-  .rel-body{white-space:pre-wrap;word-break:break-word;color:#c2cfdc;font-size:14px;
-            background:#0a1219;border:1px solid #1c2733;border-radius:9px;padding:12px;margin-top:6px}
-  .rel-act{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
-  .mini{font-size:13px;text-decoration:none;color:var(--blu);border:1px solid var(--line);
-        padding:7px 13px;border-radius:9px;transition:.15s;background:rgba(255,255,255,.02)}
-  .mini:hover{background:rgba(90,169,255,.12)}
-  .loading{color:var(--dim);font-size:14px;padding:8px 0}
+/* 代码 / 终端 */
+pre{background:#070c12;border:1px solid var(--line);border-radius:11px;padding:16px;overflow-x:auto;
+    font:12.5px/1.7 var(--mono);color:#b9c8d6;position:relative}
+pre .c{color:#4d6577} pre .k{color:#ff7b72} pre .s{color:#a5d6ff} pre .f{color:#d2a8ff} pre .n{color:#79c0ff}
+.term{background:#070c12;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.term-bar{display:flex;gap:6px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);
+          background:rgba(255,255,255,.018)}
+.term-bar i{width:9px;height:9px;border-radius:50%;background:#28374a;display:block}
+.term-bar span{margin-left:8px;font:11px/1 var(--mono);color:var(--dim2);letter-spacing:.6px}
+.term-body{padding:16px;font:12.5px/2 var(--mono)}
+.term-body .p{color:var(--teal)} .term-body .v{color:#b9c8d6}
 
-  details{border:1px solid var(--line);border-radius:13px;margin-bottom:10px;overflow:hidden;background:rgba(255,255,255,.015)}
-  summary{padding:15px 18px;cursor:pointer;font-weight:600;font-size:15px;list-style:none;
-          display:flex;justify-content:space-between;gap:12px;align-items:center}
-  summary::-webkit-details-marker{display:none}
-  summary::after{content:"+";color:var(--dim);font-weight:400;font-size:19px}
-  details[open] summary::after{content:"−"}
-  details[open] summary{color:#cfe6ff}
-  details p{padding:0 18px 16px;color:#b8c6d4;font-size:14.5px}
+/* 表格 */
+.kv{list-style:none;font-size:14px}
+.kv li{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line);
+       font-family:var(--mono);font-size:12.5px}
+.kv li:last-child{border:0}
+.kv span:first-child{color:var(--dim2)}
+.kv span:last-child{color:#cddae6;text-align:right}
 
-  footer{text-align:center;color:#5f6f80;font-size:12.5px;margin-top:44px;line-height:2}
-  footer a{color:var(--dim);text-decoration:none}
-  footer a:hover{color:var(--blu)}
-  @media(min-width:600px){.actions{flex-direction:row}.btn{flex:2}.btn2{flex:1}}
+/* 标签页 */
+.tabs{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;background:transparent;border:1px solid var(--line2);color:var(--dim);
+     padding:8px 14px;border-radius:8px;font:12.5px/1 var(--mono);cursor:pointer;transition:.18s;letter-spacing:.2px}
+.tab:hover{color:var(--txt);background:rgba(255,255,255,.05)}
+.tab.on{background:rgba(78,201,176,.13);border-color:rgba(78,201,176,.45);color:#bdf3e8;font-weight:600}
+.panel[hidden]{display:none!important}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:20px}
+
+.rel{padding:15px 0;border-bottom:1px solid var(--line)}
+.rel:last-child{border:0}
+.rel-top{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:8px}
+.tagv{font:700 11px/1 var(--mono);color:#04230c;background:var(--grn);padding:5px 9px;border-radius:5px}
+.tagv.old{background:#2b3a4a;color:#a7b6c5}
+.rel-name{font-weight:700;font-size:14.5px}
+.rel-date{color:var(--dim2);font:11.5px/1 var(--mono);margin-left:auto}
+.rel-body{white-space:pre-wrap;word-break:break-word;color:#adbdcc;font-size:13.5px;
+          background:#070c12;border:1px solid var(--line);border-radius:9px;padding:13px;margin-top:8px;line-height:1.75}
+.rel-act{margin-top:11px;display:flex;gap:8px;flex-wrap:wrap}
+.mini{font:12px/1 var(--mono);text-decoration:none;color:var(--blue);border:1px solid var(--line2);
+      padding:8px 12px;border-radius:7px;transition:.18s;background:rgba(255,255,255,.015)}
+.mini:hover{background:rgba(88,166,255,.13);border-color:rgba(88,166,255,.4)}
+.loading{color:var(--dim2);font:12.5px/1.8 var(--mono)}
+
+/* FAQ */
+details{border:1px solid var(--line);border-radius:11px;margin-bottom:9px;overflow:hidden;
+        background:rgba(255,255,255,.012);transition:border-color .25s,background .25s}
+details:hover{border-color:var(--line2)}
+details[open]{background:rgba(78,201,176,.045);border-color:rgba(78,201,176,.3)}
+summary{padding:14px 17px;cursor:pointer;font-weight:600;font-size:14.5px;list-style:none;
+        display:flex;justify-content:space-between;gap:12px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--dim);font-weight:400;font-size:18px;font-family:var(--mono);transition:transform .25s var(--ease)}
+details[open] summary::after{content:"−";color:var(--teal)}
+details p{padding:0 17px 15px;color:#a8b8c7;font-size:13.5px;line-height:1.75}
+details code{background:#070c12;border:1px solid var(--line);border-radius:4px;padding:1px 6px;font-family:var(--mono);font-size:12px}
+
+footer{text-align:center;color:var(--dim2);font-size:12px;margin-top:64px;padding:26px 0 40px;
+       border-top:1px solid var(--line);line-height:2.1;font-family:var(--mono)}
+footer a{color:var(--dim);text-decoration:none;transition:color .2s}
+footer a:hover{color:var(--teal)}
+
+/* 滚动进场 */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+@media(min-width:600px){.actions{flex-direction:row}.btn{flex:2}.btn2{flex:1}}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .reveal{opacity:1;transform:none}
+  html{scroll-behavior:auto}
+}
 </style>
 </head>
 <body>
 
-<nav class="nav">
+<nav class="nav" id="nav">
   <div class="nav-in">
     <span class="brand"><img src="icon.svg" alt="">CodeForge</span>
     <a href="#top" class="on" data-nav>概览</a>
+    <a href="#demo" data-nav>界面</a>
     <a href="#features" data-nav>功能</a>
-    <a href="#start" data-nav>上手</a>
     <a href="#tech" data-nav>技术</a>
-    <a href="#changelog" data-nav>更新</a>
+    <a href="#changelog" data-nav>版本</a>
     <a href="#faq" data-nav>FAQ</a>
-    <a href="https://github.com/qqdnnb/CodeForge" target="_blank" rel="noopener">GitHub ↗</a>
+    <a href="https://github.com/qqdnnb/CodeForge" target="_blank" rel="noopener">GitHub↗</a>
   </div>
 </nav>
 
 <div class="wrap" id="top">
-
   <header class="hero">
-    <img class="logo" src="icon.svg" alt="CodeForge 图标" width="92" height="92">
-    <h1>CodeForge</h1>
-    <p class="tag">在 Android 上写 Python。内置 <b>Pyodide</b>（CPython 编译为 WebAssembly），<b>完全离线</b>运行，装好即用。</p>
+    <img class="logo" src="icon.svg" alt="CodeForge 图标" width="96" height="96">
+    <h1>在 Android 上写 <em>Python</em></h1>
+    <p class="sub">内置 <b>Pyodide</b> — CPython 编译至 WebAssembly，随包分发。<br>无需网络、无需服务端，安装即得一套完整运行时。</p>
     <div class="chips">
-      <span class="chip">版本 <b>3.4-fix</b></span>
-      <span class="chip">Android <b>5.0+</b></span>
-      <span class="chip">体积 <b>68.8 MB</b></span>
-      <span class="chip">离线 <b>✓</b></span>
+      <span class="chip">v<b>3.4</b>-fix</span>
+      <span class="chip">minSdk <b>21</b></span>
+      <span class="chip">APK <b>68.8 MB</b></span>
+      <span class="chip">OFFLINE <b>READY</b></span>
     </div>
     <div class="stats">
-      <div class="stat"><b id="st-dl">—</b><span>累计下载</span></div>
-      <div class="stat"><b id="st-rel">—</b><span>发布版本</span></div>
-      <div class="stat"><b id="st-size">63.8 MB</b><span>运行时</span></div>
+      <div class="stat"><b id="st-dl">—</b><span>Downloads</span></div>
+      <div class="stat"><b id="st-rel">—</b><span>Releases</span></div>
+      <div class="stat"><b>63.8 MB</b><span>Runtime</span></div>
     </div>
+    <div class="actions">
+      <a class="btn" href="https://github.com/qqdnnb/CodeForge/releases/download/v3.4-fix/CodeForge_3.4-fix.apk">下载 APK</a>
+      <button class="btn2" id="copy" data-url="https://github.com/qqdnnb/CodeForge/releases/download/v3.4-fix/CodeForge_3.4-fix.apk">复制下载链接</button>
+    </div>
+    <p class="hint" id="hint"></p>
   </header>
 
-  <div class="actions">
-    <a class="btn" href="https://github.com/qqdnnb/CodeForge/releases/download/v3.4-fix/CodeForge_3.4-fix.apk">
-      下载 CodeForge 3.4-fix
-    </a>
-    <button class="btn2" id="copy" data-url="https://github.com/qqdnnb/CodeForge/releases/download/v3.4-fix/CodeForge_3.4-fix.apk">
-      复制下载链接
-    </button>
-  </div>
-  <p class="hint" id="hint"></p>
-
-  <section>
-    <div class="card ok">
-      <h3><span class="dot"></span>3.4-fix 安全修复</h3>
-      <ul class="list">
-        <li>移除安装包内误打包的<b>签名私钥</b>，旧密钥作废</li>
-        <li>更换全新签名密钥 <code>CN=CodeForge</code>，v1+v2+v3 签名</li>
-        <li>新增<b>应用内更新检查</b>，有新版自动弹窗提示</li>
-      </ul>
+  <section id="demo">
+    <div class="sec-head reveal">
+      <span class="sec-no">01</span><span class="sec-title">界面实况</span>
+      <span class="sec-desc">real assets · live</span>
+    </div>
+    <div class="devices reveal">
+      <div class="phone">
+        <div class="phone-body">
+          <div class="phone-notch"></div>
+          <iframe class="phone-screen" src="demo/" loading="lazy" title="CodeForge 界面实况预览"></iframe>
+        </div>
+        <div class="phone-cap"><b>直接可点</b> · 下方为新窗口</div>
+      </div>
+    </div>
+    <div class="note reveal">
+      这不是截图。上面运行的是 App 安装包内 <b>assets/</b> 的原始 HTML / CSS / JS 与 CodeMirror，由浏览器实时渲染——
+      布局、配色、字体与设备上完全一致。仅 Python 运行时（63.8 MB WASM）与原生文件系统桥接未加载，
+      因此可浏览界面、不可执行代码。<a href="demo/" target="_blank" rel="noopener" style="color:var(--blue)">在新窗口打开 →</a>
     </div>
   </section>
 
   <section id="features">
-    <div class="h2">功能</div>
+    <div class="sec-head reveal">
+      <span class="sec-no">02</span><span class="sec-title">功能</span>
+      <span class="sec-desc">from source</span>
+    </div>
     <div class="grid">
-      <div class="feat"><div class="fi">▶</div><h4>运行与停止</h4><p>一键执行当前脚本，可随时中断死循环或长时间运行的任务。</p></div>
-      <div class="feat"><div class="fi">&gt;</div><h4>交互式控制台</h4><p>内置 REPL，输入即时求值；输出区可一键清空。</p></div>
-      <div class="feat"><div class="fi">▤</div><h4>资源管理器</h4><p>文件树浏览，支持新建文件与新建文件夹，直接管理项目目录。</p></div>
-      <div class="feat"><div class="fi">⇄</div><h4>导入 / 导出</h4><p>把项目整体导出备份，或从外部导入，支持加载 Python 包。</p></div>
-      <div class="feat"><div class="fi">◫</div><h4>图形输出预览</h4><p>额外的预览窗口，用于查看程序产生的图形输出。</p></div>
-      <div class="feat"><div class="fi">✎</div><h4>智能编辑器</h4><p>基于 CodeMirror：语法高亮、自动补全、自动闭合括号、语法检查。</p></div>
-      <div class="feat"><div class="fi">⚙</div><h4>可调选项</h4><p>字号、自动换行、自动补全、括号闭合、lint 检查均可开关。</p></div>
-      <div class="feat"><div class="fi">⑉</div><h4>状态栏</h4><p>实时显示行号列号、缩进宽度（4 空格）与编码（UTF-8）。</p></div>
+      <div class="feat reveal"><div class="fn">01 RUN</div><h4>执行与中断</h4><p>一键运行当前脚本；死循环或长任务可随时停止，不必重启应用。</p></div>
+      <div class="feat reveal"><div class="fn">02 REPL</div><h4>交互式控制台</h4><p>标准输入输出流直连控制台，支持逐行求值，输出区可清空。</p></div>
+      <div class="feat reveal"><div class="fn">03 TREE</div><h4>文件资源管理器</h4><p>树形浏览项目目录，支持新建文件与文件夹，路径即时刷新。</p></div>
+      <div class="feat reveal"><div class="fn">04 IO</div><h4>项目导入 / 导出</h4><p>整包导出备份与外部导入，并提供「加载 Python 包」入口。</p></div>
+      <div class="feat reveal"><div class="fn">05 VIEW</div><h4>图形输出预览</h4><p>独立预览窗口，用于承接程序产生的图形渲染结果。</p></div>
+      <div class="feat reveal"><div class="fn">06 EDIT</div><h4>CodeMirror 编辑器</h4><p>语法高亮、括号匹配、行内 lint、受控自动补全与代码折叠。</p></div>
+      <div class="feat reveal"><div class="fn">07 OPT</div><h4>可配置项</h4><p>字号、自动换行、自动补全、括号闭合、语法检查均独立开关。</p></div>
+      <div class="feat reveal"><div class="fn">08 HUD</div><h4>编辑器状态栏</h4><p>实时行号列号、缩进宽度（4 空格）与 UTF-8 编码标识。</p></div>
     </div>
   </section>
 
   <section id="start">
-    <div class="h2">快速上手</div>
-    <div class="card">
-      <ul class="list">
-        <li>打开 App → 资源管理器里<b>新建文件</b> <code>main.py</code></li>
-        <li>写入代码 → 点<b>运行</b>，输出出现在下方控制台</li>
-        <li>需要交互时直接在控制台输入，看到 <code>&gt;&gt;&gt;</code> 提示符即可</li>
-      </ul>
-<pre><span class="c"># main.py —— 试试斐波那契</span>
+    <div class="sec-head reveal">
+      <span class="sec-no">03</span><span class="sec-title">快速上手</span>
+      <span class="sec-desc">3 steps</span>
+    </div>
+    <div class="card reveal">
+      <pre><span class="c"># 1. 资源管理器中新建 main.py</span>
+<span class="c"># 2. 点「运行」，输出转到下方控制台</span>
+<span class="c"># 3. 需要交互时控制台直接输入，提示符为 &gt;&gt;&gt;</span>
+
 <span class="k">def</span> <span class="f">fib</span>(n):
-    a, b = <span class="s">0</span>, <span class="s">1</span>
+    a, b = <span class="n">0</span>, <span class="n">1</span>
     <span class="k">for</span> _ <span class="k">in</span> <span class="f">range</span>(n):
         a, b = b, a + b
     <span class="k">return</span> a
 
-<span class="f">print</span>([<span class="f">fib</span>(i) <span class="k">for</span> i <span class="k">in</span> <span class="f">range</span>(<span class="s">10</span>)])
-
-<span class="c"># 输出: [0, 1, 1, 2, 3, 5, 8, 13, 21, 34]</span></pre>
+<span class="f">print</span>([<span class="f">fib</span>(i) <span class="k">for</span> i <span class="k">in</span> <span class="f">range</span>(<span class="n">10</span>)])
+<span class="c"># → [0, 1, 1, 2, 3, 5, 8, 13, 21, 34]</span></pre>
     </div>
   </section>
 
   <section id="tech">
-    <div class="h2">技术栈</div>
-    <div class="card">
-      <ul class="kv">
-        <li><span>Python 运行时</span><span>Pyodide · CPython → WebAssembly</span></li>
-        <li><span>运行时体积</span><span>63.8 MB（随包分发，离线）</span></li>
-        <li><span>代码编辑器</span><span>CodeMirror</span></li>
-        <li><span>界面层</span><span>Android WebView + 原生 HTML/CSS/JS</span></li>
-        <li><span>包管理</span><span>支持加载 Python 包</span></li>
-        <li><span>离线能力</span><span>全部本地，无需联网</span></li>
-      </ul>
+    <div class="sec-head reveal">
+      <span class="sec-no">04</span><span class="sec-title">技术构成</span>
+      <span class="sec-desc">stack</span>
+    </div>
+    <div class="term reveal">
+      <div class="term-bar"><i></i><i></i><i></i><span>codeforge · spec</span></div>
+      <div class="term-body">
+<span class="p">runtime</span>   <span class="v">Pyodide / CPython compiled to WebAssembly</span><br>
+<span class="p">payload</span>   <span class="v">63.8 MB, 随 APK 分发, 无网络依赖</span><br>
+<span class="p">editor</span>    <span class="v">CodeMirror 5 + python mode + lint + show-hint</span><br>
+<span class="p">surface</span>   <span class="v">Android WebView / 原生 HTML·CSS·JS 单页</span><br>
+<span class="p">package</span>   <span class="v">com.codeforge.pyide 3.4 (29)</span><br>
+<span class="p">sdk</span>       <span class="v">min 21 · target 34</span><br>
+<span class="p">signing</span>   <span class="v">CN=CodeForge · v1 + v2 + v3</span>
+      </div>
     </div>
   </section>
 
   <section id="changelog">
-    <div class="h2">版本与更新</div>
-    <div class="tabs" role="tablist">
-      <button class="tab on" data-tab="all">全部版本</button>
-      <button class="tab" data-tab="latest">最新版</button>
-      <button class="tab" data-tab="spec">安装包信息</button>
+    <div class="sec-head reveal">
+      <span class="sec-no">05</span><span class="sec-title">版本记录</span>
+      <span class="sec-desc">github api</span>
     </div>
-    <div class="panel" data-panel="all">
-      <div class="card"><div id="rels"><p class="loading">正在从 GitHub 读取更新日志…</p></div></div>
-    </div>
-    <div class="panel" data-panel="latest">
-      <div class="card"><div id="rel-latest"><p class="loading">读取中…</p></div></div>
-    </div>
-    <div class="panel" data-panel="spec">
-      <div class="card">
-        <ul class="kv">
-          <li><span>包名</span><span><code>com.codeforge.pyide</code></span></li>
+    <div class="reveal">
+      <div class="tabs" role="tablist">
+        <button class="tab on" data-tab="all">全部版本</button>
+        <button class="tab" data-tab="latest">最新</button>
+        <button class="tab" data-tab="spec">安装包</button>
+      </div>
+      <div class="panel" data-panel="all"><div class="card"><div id="rels"><p class="loading">读取中…</p></div></div></div>
+      <div class="panel" data-panel="latest"><div class="card"><div id="rel-latest"><p class="loading">读取中…</p></div></div></div>
+      <div class="panel" data-panel="spec">
+        <div class="card"><ul class="kv">
+          <li><span>package</span><span>com.codeforge.pyide</span></li>
           <li><span>versionName / Code</span><span>3.4 / 29</span></li>
-          <li><span>minSdk</span><span>21（Android 5.0）</span></li>
-          <li><span>targetSdk</span><span>34（Android 14）</span></li>
-          <li><span>APK 体积</span><span>68.8 MB</span></li>
-          <li><span>签名主体</span><span><code>CN=CodeForge</code></span></li>
-          <li><span>签名方案</span><span>v1 + v2 + v3</span></li>
-        </ul>
+          <li><span>minSdk</span><span>21 — Android 5.0</span></li>
+          <li><span>targetSdk</span><span>34 — Android 14</span></li>
+          <li><span>APK size</span><span>68.8 MB</span></li>
+          <li><span>signer</span><span>CN=CodeForge</span></li>
+          <li><span>schemes</span><span>v1 · v2 · v3</span></li>
+        </ul></div>
       </div>
     </div>
   </section>
 
   <section id="install">
-    <div class="h2">安装</div>
-    <div class="card">
-      <ul class="list">
-        <li>下载 APK（68.8 MB）</li>
-        <li>打开文件，系统提示「未知来源」时选择<b>允许安装</b></li>
-        <li>首次启动请求<b>所有文件访问</b>权限，用于读写项目文件，请允许</li>
-        <li><b>从旧版升级</b>：签名已更换，必须先卸载旧版再安装</li>
-      </ul>
+    <div class="sec-head reveal">
+      <span class="sec-no">06</span><span class="sec-title">安装</span>
+      <span class="sec-desc">install</span>
     </div>
+    <div class="card reveal"><ul class="kv">
+      <li><span>01 下载</span><span>APK 68.8 MB</span></li>
+      <li><span>02 允许安装</span><span>系统提示未知来源时确认</span></li>
+      <li><span>03 授予权限</span><span>首次启动请求「所有文件访问」</span></li>
+      <li><span>04 旧版用户</span><span>签名已更换，须先卸载再安装</span></li>
+    </ul></div>
   </section>
 
   <section id="faq">
-    <div class="h2">常见问题</div>
-    <details>
-      <summary>为什么必须卸载旧版才能装新版？</summary>
-      <p>v3.4 使用了泄露的签名密钥，修复版换成了全新密钥。Android 要求升级包签名与已安装版本一致，签名不同会拒绝覆盖，所以只能先卸载。</p>
-    </details>
-    <details>
-      <summary>「所有文件访问」权限是做什么的？</summary>
-      <p>CodeForge 是文件编辑器，需要读写你指定的项目目录。该权限仅在 Android 11 及以上出现；更旧系统使用传统存储权限。</p>
-    </details>
-    <details>
-      <summary>不联网能用吗？能装第三方库吗？</summary>
-      <p>可以。Pyodide 运行时（63.8 MB）已打包进 APK，安装后完全离线。App 提供「加载 Python 包」入口，具体可用范围取决于内置运行时包含的包。</p>
-    </details>
-    <details>
-      <summary>更新弹窗多久检查一次？</summary>
-      <p>每次启动检查一次。点「稍后」后该版本不再提醒；检测到更高版本时会再次弹出。</p>
-    </details>
-    <details>
-      <summary>怎么发布新版本？</summary>
-      <p>在 GitHub 建新 Release（tag 形如 <code>v3.5</code>）并附 APK，App 端自动检测并弹窗。生产包记得同步更新 <code>CF_VERSION</code> 常量。</p>
-    </details>
-    <details>
-      <summary>为什么官网图标是矢量而不是图片？</summary>
-      <p>因为 App 本身用的就是矢量自适应图标（深蓝底 + 白色 <code>&lt; &gt;</code> + 青色斜杠），没有位图版本，官网直接复用了同一份矢量路径。</p>
-    </details>
+    <div class="sec-head reveal">
+      <span class="sec-no">07</span><span class="sec-title">常见问题</span>
+      <span class="sec-desc">faq</span>
+    </div>
+    <div class="reveal">
+      <details><summary>为什么旧版必须卸载后才能装新版？</summary>
+        <p>v3.4 的安装包内置了泄露的签名私钥，修复版已更换为全新密钥。Android 要求升级包与已安装应用的签名一致，签名不同会直接拒绝覆盖安装，因此必须先卸载。</p></details>
+      <details><summary>「所有文件访问」权限用于何处？</summary>
+        <p>CodeForge 本质是文件编辑器，需要在任意目录读写项目文件。该权限自 Android 11 起以独立条目出现；更早版本使用传统存储权限模型。</p></details>
+      <details><summary>完全离线可用吗？是否支持第三方包？</summary>
+        <p>可。Pyodide 运行时（63.8 MB）已打包进 APK，安装后无需网络。应用提供「加载 Python 包」入口，实际可用范围取决于内置运行时所含的包集合。</p></details>
+      <details><summary>更新检查的频率与行为？</summary>
+        <p>每次启动检查一次最新 Release。选择「稍后」后该版本不再提示；出现更高版本时重新弹出。</p></details>
+      <details><summary>如何发布新版本？</summary>
+        <p>在 GitHub 创建 Release（tag 形如 <code>v3.5</code>）并挂载 APK，应用端自动检测并弹窗。正式包需同步更新 <code>CF_VERSION</code> 常量。</p></details>
+      <details><summary>官网图标为何是矢量？</summary>
+        <p>应用本身即使用矢量自适应图标（深蓝底 + 白色尖括号 + 青色斜杠），包内不存在位图资源，官网直接复用了同一份路径数据。</p></details>
+      <details><summary>页面上的界面预览是如何实现的？</summary>
+        <p>安装包内的前端资源（HTML / CSS / JS / CodeMirror）被原样托管，由你的浏览器实时渲染，因此与真机布局一致。Python 运行时与原生桥接未包含在内。</p></details>
+    </div>
   </section>
 
   <footer>
-    <a href="https://github.com/qqdnnb/CodeForge" target="_blank" rel="noopener">源代码与发布记录</a> ·
-    <a href="https://github.com/qqdnnb/CodeForge/issues" target="_blank" rel="noopener">问题反馈</a> ·
-    <a href="https://github.com/qqdnnb/CodeForge/releases" target="_blank" rel="noopener">全部版本</a><br>
-    © <span id="yr">2026</span> qqdnnb · 托管于 GitHub Pages
+    <a href="https://github.com/qqdnnb/CodeForge" target="_blank" rel="noopener">SOURCE</a> ·
+    <a href="https://github.com/qqdnnb/CodeForge/releases" target="_blank" rel="noopener">RELEASES</a> ·
+    <a href="https://github.com/qqdnnb/CodeForge/issues" target="_blank" rel="noopener">ISSUES</a><br>
+    © <span id="yr">2026</span> qqdnnb · served by GitHub Pages
   </footer>
 </div>
 
 <script>
 (function(){
-  "use strict";
-  var REPO="qqdnnb/CodeForge";
-  var API="https://api.github.com/repos/"+REPO+"/releases";
-  var yr=document.getElementById("yr"); if(yr) yr.textContent=new Date().getFullYear();
+"use strict";
+var REPO="qqdnnb/CodeForge", API="https://api.github.com/repos/"+REPO+"/releases";
+document.getElementById("yr").textContent=new Date().getFullYear();
 
-  var copyBtn=document.getElementById("copy"), hint=document.getElementById("hint");
-  function say(t){ if(!hint) return; hint.textContent=t; clearTimeout(say._t); say._t=setTimeout(function(){hint.textContent="";},2600); }
-  if(copyBtn) copyBtn.addEventListener("click",function(){
-    var u=copyBtn.getAttribute("data-url");
-    function fb(){
-      var ta=document.createElement("textarea"); ta.value=u;
-      ta.style.cssText="position:fixed;opacity:0"; document.body.appendChild(ta); ta.select();
-      var ok=false; try{ok=document.execCommand("copy");}catch(e){}
-      ta.remove(); say(ok?"链接已复制":"复制失败，请长按按钮");
-    }
-    if(navigator.clipboard&&navigator.clipboard.writeText)
-      navigator.clipboard.writeText(u).then(function(){say("链接已复制");},fb);
-    else fb();
-  });
+/* 导航滚动态 */
+var nav=document.getElementById("nav");
+function onScroll(){ nav.classList.toggle("solid", window.scrollY>10); }
+onScroll(); addEventListener("scroll",onScroll,{passive:true});
 
-  var tabs=[].slice.call(document.querySelectorAll(".tab"));
-  var panels=[].slice.call(document.querySelectorAll(".panel"));
-  tabs.forEach(function(t){
-    t.addEventListener("click",function(){
-      tabs.forEach(function(x){x.classList.toggle("on",x===t);});
-      var k=t.getAttribute("data-tab");
-      panels.forEach(function(p){p.hidden=p.getAttribute("data-panel")!==k;});
-    });
-  });
-  panels.forEach(function(p){ if(p.getAttribute("data-panel")!=="all") p.hidden=true; });
+/* 进场动画 */
+var io=new IntersectionObserver(function(es){
+  es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } });
+},{threshold:.12,rootMargin:"0px 0px -40px 0px"});
+[].slice.call(document.querySelectorAll(".reveal")).forEach(function(el,i){
+  el.style.transitionDelay=(Math.min(i%4,3)*70)+"ms"; io.observe(el);
+});
 
-  [].slice.call(document.querySelectorAll("[data-nav]")).forEach(function(a){
-    a.addEventListener("click",function(){
-      document.querySelectorAll("[data-nav]").forEach(function(x){x.classList.toggle("on",x===a);});
-    });
-  });
+/* 复制 */
+var cb=document.getElementById("copy"), hint=document.getElementById("hint");
+function say(t){ hint.textContent=t; clearTimeout(say._t); say._t=setTimeout(function(){hint.textContent="";},2600); }
+cb.addEventListener("click",function(){
+  var u=cb.getAttribute("data-url");
+  function fb(){ var ta=document.createElement("textarea"); ta.value=u;
+    ta.style.cssText="position:fixed;opacity:0"; document.body.appendChild(ta); ta.select();
+    var ok=false; try{ok=document.execCommand("copy");}catch(e){} ta.remove();
+    say(ok?"已复制到剪贴板":"复制失败，请长按按钮"); }
+  if(navigator.clipboard&&navigator.clipboard.writeText)
+    navigator.clipboard.writeText(u).then(function(){say("已复制到剪贴板");},fb);
+  else fb();
+});
 
-  function fmt(d){ try{return new Date(d).toLocaleDateString("zh-CN",{year:"numeric",month:"2-digit",day:"2-digit"});}catch(e){return "";} }
-  function relNode(r,isLatest){
-    var box=document.createElement("div"); box.className="rel";
-    var top=document.createElement("div"); top.className="rel-top";
-    var tag=document.createElement("span"); tag.className="tagv"+(isLatest?"":" old"); tag.textContent=r.tag_name;
-    var nm=document.createElement("span"); nm.className="rel-name"; nm.textContent=r.name||r.tag_name;
-    var dt=document.createElement("span"); dt.className="rel-date"; dt.textContent=fmt(r.published_at);
-    top.appendChild(tag);top.appendChild(nm);top.appendChild(dt); box.appendChild(top);
-    var b=document.createElement("div"); b.className="rel-body"; b.textContent=r.body||"（无更新说明）"; box.appendChild(b);
-    var act=document.createElement("div"); act.className="rel-act";
-    (r.assets||[]).forEach(function(a){
-      if(!/\.apk$/i.test(a.name)) return;
-      var l=document.createElement("a"); l.className="mini";
-      l.href=a.browser_download_url; l.textContent="下载 "+a.name; act.appendChild(l);
-    });
-    var pg=document.createElement("a"); pg.className="mini"; pg.style.color="var(--dim)";
-    pg.href=r.html_url; pg.textContent="Release 页面"; pg.target="_blank"; pg.rel="noopener";
-    act.appendChild(pg); box.appendChild(act);
-    return box;
-  }
-  function fill(el,list,isLatest){
-    if(!el) return; el.innerHTML="";
-    if(!list.length){
-      var p=document.createElement("p"); p.className="loading"; p.textContent="暂无发布记录";
-      el.appendChild(p); return;
-    }
-    list.forEach(function(r,i){el.appendChild(relNode(r,isLatest&&i===0));});
-  }
+/* 标签页 */
+var tabs=[].slice.call(document.querySelectorAll(".tab")), panels=[].slice.call(document.querySelectorAll(".panel"));
+tabs.forEach(function(t){ t.addEventListener("click",function(){
+  tabs.forEach(function(x){x.classList.toggle("on",x===t);});
+  var k=t.getAttribute("data-tab");
+  panels.forEach(function(p){p.hidden=p.getAttribute("data-panel")!==k;});
+});});
+panels.forEach(function(p){ if(p.getAttribute("data-panel")!=="all") p.hidden=true; });
 
-  function setStat(id,v){ var e=document.getElementById(id); if(e) e.textContent=v; }
+/* 导航高亮 */
+[].slice.call(document.querySelectorAll("[data-nav]")).forEach(function(a){
+  a.addEventListener("click",function(){ document.querySelectorAll("[data-nav]").forEach(function(x){x.classList.toggle("on",x===a);}); });
+});
 
-  fetch(API,{headers:{Accept:"application/vnd.github+json"}})
-    .then(function(r){return r.ok?r.json():Promise.reject(r.status);})
-    .then(function(list){
-      list=list.filter(function(r){return !r.draft;});
-      fill(document.getElementById("rels"),list,true);
-      fill(document.getElementById("rel-latest"),list.slice(0,1),true);
-      setStat("st-rel",list.length);
-      var dl=0;
-      list.forEach(function(r){(r.assets||[]).forEach(function(a){dl+=a.download_count||0;});});
-      setStat("st-dl",dl);
-    })
-    .catch(function(){
-      ["rels","rel-latest"].forEach(function(id){
-        var el=document.getElementById(id); if(!el) return;
-        el.innerHTML="";
-        var p=document.createElement("p"); p.className="loading";
-        p.appendChild(document.createTextNode("读取失败，请直接访问 "));
-        var a=document.createElement("a"); a.href="https://github.com/qqdnnb/CodeForge/releases";
-        a.textContent="Releases 页面"; a.style.color="var(--blu)";
-        p.appendChild(a); el.appendChild(p);
-      });
-      setStat("st-rel","—"); setStat("st-dl","—");
-    });
+/* Release 渲染 */
+function fmt(d){ try{return new Date(d).toLocaleDateString("zh-CN",{year:"numeric",month:"2-digit",day:"2-digit"});}catch(e){return "";} }
+function node(r,latest){
+  var box=document.createElement("div"); box.className="rel";
+  var top=document.createElement("div"); top.className="rel-top";
+  var t=document.createElement("span"); t.className="tagv"+(latest?"":" old"); t.textContent=r.tag_name;
+  var n=document.createElement("span"); n.className="rel-name"; n.textContent=r.name||r.tag_name;
+  var d=document.createElement("span"); d.className="rel-date"; d.textContent=fmt(r.published_at);
+  top.appendChild(t);top.appendChild(n);top.appendChild(d);box.appendChild(top);
+  var b=document.createElement("div"); b.className="rel-body"; b.textContent=r.body||"（无更新说明）"; box.appendChild(b);
+  var act=document.createElement("div"); act.className="rel-act";
+  (r.assets||[]).forEach(function(a){ if(!/\.apk$/i.test(a.name))return;
+    var l=document.createElement("a"); l.className="mini"; l.href=a.browser_download_url;
+    l.textContent="↓ "+a.name; act.appendChild(l); });
+  var pg=document.createElement("a"); pg.className="mini"; pg.style.color="var(--dim2)";
+  pg.href=r.html_url; pg.textContent="Release"; pg.target="_blank"; pg.rel="noopener"; act.appendChild(pg);
+  box.appendChild(act); return box;
+}
+function fill(el,list,latest){ if(!el)return; el.innerHTML="";
+  if(!list.length){ var p=document.createElement("p"); p.className="loading"; p.textContent="暂无发布记录"; el.appendChild(p); return; }
+  list.forEach(function(r,i){ el.appendChild(node(r,latest&&i===0)); }); }
+function stat(id,v){ var e=document.getElementById(id); if(e) e.textContent=v; }
+
+fetch(API,{headers:{Accept:"application/vnd.github+json"}})
+ .then(function(r){ return r.ok?r.json():Promise.reject(r.status); })
+ .then(function(list){
+   list=list.filter(function(r){return !r.draft;});
+   fill(document.getElementById("rels"),list,true);
+   fill(document.getElementById("rel-latest"),list.slice(0,1),true);
+   stat("st-rel",list.length);
+   var dl=0; list.forEach(function(r){(r.assets||[]).forEach(function(a){dl+=a.download_count||0;});});
+   stat("st-dl",dl);
+ })
+ .catch(function(){
+   ["rels","rel-latest"].forEach(function(id){ var el=document.getElementById(id); if(!el)return;
+     el.innerHTML=""; var p=document.createElement("p"); p.className="loading";
+     p.appendChild(document.createTextNode("读取失败 · "));
+     var a=document.createElement("a"); a.href="https://github.com/qqdnnb/CodeForge/releases";
+     a.textContent="前往 Releases"; a.style.color="var(--blue)"; p.appendChild(a); el.appendChild(p); });
+   stat("st-rel","—"); stat("st-dl","—");
+ });
 })();
 </script>
 </body>
