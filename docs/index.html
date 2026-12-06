@@ -176,13 +176,13 @@
       </div>
     </div>
 
-    <div class="panel" data-panel="latest" hidden>
+    <div class="panel" data-panel="latest">
       <div class="card">
         <div id="rel-latest"><p class="loading">读取中…</p></div>
       </div>
     </div>
 
-    <div class="panel" data-panel="spec" hidden>
+    <div class="panel" data-panel="spec">
       <div class="card">
         <ul class="kv">
           <li><span>包名</span><span><code>com.codeforge.pyide</code></span></li>
@@ -280,6 +280,8 @@
       panels.forEach(function(p){ p.hidden = p.getAttribute("data-panel")!==key; });
     });
   });
+  /* 初始只显示第一页；若脚本未执行，三个面板会自然堆叠而非丢失 */
+  panels.forEach(function(p){ if(p.getAttribute("data-panel")!=="all") p.hidden=true; });
 
   /* 导航高亮 */
   var navLinks=[].slice.call(document.querySelectorAll("[data-nav]"));
