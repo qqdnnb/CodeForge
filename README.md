@@ -6,7 +6,7 @@ Android 应用 **CodeForge 3.4** 的发布仓库。
 
 最新版本见右侧 **Releases** 页面：
 
-- `CodeForge_3.4.apk` — Android 安装包（69.3 MB，Android 7.0+）
+- `CodeForge_3.4.apk` — Android 安装包（69.3 MB，Android 5.0+）
 
 ## 说明
 
